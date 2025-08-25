@@ -16,11 +16,11 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "io.pulse.observability"
+    namespace = "io.resonance.observability"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.pulse.observability"
+        applicationId = "io.resonance.observability"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
