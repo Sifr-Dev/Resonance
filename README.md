@@ -4,12 +4,13 @@
 
 [![Kotlin](https://img.shields.io/badge/KOTLIN-7f52ff?style=for-the-badge&logo=kotlin&logoColor=white&labelColor=1b1f27)](https://kotlinlang.org/)
 [![Android](https://img.shields.io/badge/ANDROID-API%2026%2B-3ddc84?style=for-the-badge&logo=android&logoColor=0b0d10&labelColor=1b1f27)](https://developer.android.com/)
-[![CI](https://github.com/Sifr-Dev/Pulse/actions/workflows/verification.yml/badge.svg)](https://github.com/Sifr-Dev/Pulse/actions/workflows/verification.yml)
+[![CI](https://github.com/Sifr-Dev/Resonance/actions/workflows/verification.yml/badge.svg)](https://github.com/Sifr-Dev/Resonance/actions/workflows/verification.yml)
 [![License: MIT](https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=1b1f27)](LICENSE)
 
-> The GitHub repository remains `Sifr-Dev/Pulse`; Resonance is the product name.
-> The Android application ID and Kotlin namespace remain
-> `io.pulse.observability` so installs and data survive an update.
+Resonance owns its identity end to end: the Gradle project, Android
+application ID, Kotlin namespace, Room database, DataStore file, export format
+and CI artifacts are all named `Resonance` / `io.resonance.observability`. There
+are no legacy `pulse` aliases, packages or identifiers left in the tree.
 
 ## What it is
 
@@ -22,7 +23,7 @@ only after a user action; there is no polling, analytics or background monitor.
 ## Current capabilities
 
 - **Real DNS, TCP, TLS and HTTP measurement** with SNI, hostname verification
-  and platform trust. Proof: `app/src/main/java/io/pulse/observability/probe/
+  and platform trust. Proof: `app/src/main/java/io/resonance/observability/probe/
   AndroidNetworkProbe.kt`, `.../probe/NetworkProbe.kt`,
   `app/src/test/.../probe/LocalTlsFixtureTest.kt`.
 - **Typed failure boundaries** for DNS, connect, certificate, protocol,
@@ -61,8 +62,8 @@ platform 36 and Build Tools 36. Set `ANDROID_HOME` / `ANDROID_SDK_ROOT` or use
 `local.properties`. The repository wrapper supplies Gradle.
 
 ```sh
-git clone https://github.com/Sifr-Dev/Pulse.git
-cd Pulse
+git clone https://github.com/Sifr-Dev/Resonance.git
+cd Resonance
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --max-workers=2
 # With a booted API 26+ emulator or device:
 ./gradlew :app:connectedDebugAndroidTest --max-workers=2
@@ -92,7 +93,7 @@ instrumented tests in [docs/VERIFICATION.md](docs/VERIFICATION.md), and CI runs
 ## Architecture
 
 ```text
-app/src/main/java/io/pulse/observability
+app/src/main/java/io/resonance/observability
   probe/NetworkProbe.kt          staged DNS/TCP/TLS/HTTP measurement engine
   probe/AndroidNetworkProbe.kt   platform resolver, sockets and trust wiring
   probe/RedirectClassifier.kt    redirect boundary reduction
