@@ -1,6 +1,6 @@
-# Pulse architecture
+# Resonance architecture
 
-Pulse is a one-shot, user-triggered Android network observability application. It has no service, periodic job, push handler, startup network call, telemetry SDK, or ambient traffic.
+Resonance is a one-shot, user-triggered Android network observability application. It has no service, periodic job, push handler, startup network call, telemetry SDK, or ambient traffic.
 
 ## Toolchain
 
