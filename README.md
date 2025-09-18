@@ -85,10 +85,14 @@ Android SDK 36:
 Observed: `BUILD SUCCESSFUL`; **47 unit tests, 0 failures, 0 errors, 0
 skipped**; `lintDebug` passed; `app-debug.apk` assembled.
 
-Instrumented tests were **not** run in this environment (no booted emulator was
-used). The repository records a previous API 36 emulator run of 16 passing
-instrumented tests in [docs/VERIFICATION.md](docs/VERIFICATION.md), and CI runs
-`connectedDebugAndroidTest` in a separate job.
+Instrumented tests were **not** run on that workstation (no booted emulator was
+used). They do run in CI: workflow run
+[46269556080](https://github.com/Sifr-Dev/Resonance/actions/runs/46269556080) on
+commit `07d72d5` passed both jobs — JVM unit tests, `lintDebug` and
+`assembleDebug` in one, and `connectedDebugAndroidTest` on an API 36 emulator in
+the other — and uploaded the `resonance-debug-apk` artifact. The repository also
+records a previous local API 36 emulator run in
+[docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Architecture
 
