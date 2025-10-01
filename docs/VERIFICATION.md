@@ -1,5 +1,7 @@
 # Resonance verification evidence
 
+**English** | [العربية](ar/VERIFICATION.ar.md)
+
 Recorded 2025-01-06 on the engineering workstation. Every command below was
 executed; results are copied from the actual Gradle output, not predicted.
 
