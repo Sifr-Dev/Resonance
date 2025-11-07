@@ -89,6 +89,12 @@ Android SDK 36:
 Observed: `BUILD SUCCESSFUL`; **47 unit tests, 0 failures, 0 errors, 0
 skipped**; `lintDebug` passed; `app-debug.apk` assembled.
 
+**How tests are counted.** The headline figure is JVM unit tests from
+`app/src/test` — one per `@Test` method, all reported individually by the
+Gradle test task. The 21 instrumented tests under `app/src/androidTest` are
+counted separately because they need a device or emulator; together the two
+source sets hold 68 `@Test` methods.
+
 Instrumented tests were **not** run on that workstation (no booted emulator was
 used). They do run in CI: workflow run
 [46269556080](https://github.com/Sifr-Dev/Resonance/actions/runs/46269556080) on
