@@ -12,3 +12,12 @@ captures/
 .DS_Store
 
 keystore.properties
+
+# Swift / Xcode
+ios/.build/
+ios/.swiftpm/
+ios/build/
+ios/DerivedData/
+*.xcresult
+*.xcuserstate
+ios/**/xcuserdata/
