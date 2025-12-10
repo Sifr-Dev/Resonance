@@ -1,0 +1,73 @@
+"app.title" = "Resonance";
+"app.subtitle" = "On-demand network observability";
+
+"tab.measure" = "Measure";
+"tab.history" = "History";
+
+"measure.title" = "Measure a real connection";
+"measure.description" = "Resolve a host, connect over TCP, verify TLS, and read a bounded HTTP response. Nothing runs in the background.";
+"measure.url_label" = "HTTP or HTTPS URL";
+"measure.url_placeholder" = "https://example.com/";
+"measure.url_hint" = "Single request · no redirects · 64 KiB response limit";
+"measure.run" = "Run measurement";
+"measure.cancel" = "Cancel measurement";
+"measure.running_title" = "Measuring live connection";
+"measure.running_detail" = "DNS → TCP → TLS → HTTP headers → bounded body";
+"measure.empty_title" = "No measurement yet";
+"measure.empty_body" = "Completed attempts appear here and in local history. There are no sample readings.";
+"measure.footer" = "Timing uses the device monotonic clock. TLS uses platform trust, SNI, and hostname verification. Only a selected IP address is attempted; this is not a browser reachability test.";
+"measure.failed" = "Measurement failed";
+"measure.http_status" = "HTTP %d";
+"measure.stage_format" = "Stage: %@ · %@";
+"measure.redirect_not_followed" = "Redirect not followed · %@";
+"measure.card_hint" = "Double-tap to show or hide timing details.";
+"measure.invalid_url" = "Enter a complete, valid URL, for example https://example.com/.";
+"measure.details.resolved_address" = "resolved address";
+"measure.details.first_byte" = "first response byte";
+"measure.details.protocol" = "protocol";
+"measure.details.interim" = "interim 1xx skipped";
+"measure.details.redirect_boundary" = "redirect boundary";
+"measure.details.tls_protocol" = "TLS protocol";
+"measure.details.tls_cipher" = "TLS cipher";
+"measure.details.body_bytes" = "response bytes discarded";
+
+"history.title" = "Local history";
+"history.count" = "%lld stored on this device · maximum 2,000";
+"history.export_jsonl" = "Export JSONL";
+"history.export_csv" = "Export CSV";
+"history.clear" = "Clear local history";
+"history.empty" = "No local measurements yet. Run a probe from the Measure tab.";
+"history.clear_title" = "Clear local history?";
+"history.clear_body" = "This deletes all locally stored measurement records. It cannot be undone.";
+"history.clear_confirm" = "Clear history";
+"history.clear_keep" = "Keep history";
+
+"toast.cancelled" = "Measurement cancelled; no history record was added.";
+"toast.cleared" = "Local history cleared.";
+"toast.preparing_export" = "Preparing export…";
+"toast.export_failed" = "Export failed. The selected document was not readable or writable.";
+"toast.unexpected" = "Measurement failed unexpectedly; no history record was added.";
+"toast.save_failed" = "The measurement completed, but local history could not be saved.";
+"toast.clear_failed" = "Local history could not be cleared.";
+"toast.exported" = "Exported %lld measurements as %@.";
+
+"redirect.same_origin" = "Redirect to the same origin was not followed";
+"redirect.cross_origin" = "Redirect to a different origin was not followed";
+"redirect.downgrade" = "Redirect would downgrade HTTPS to unencrypted HTTP";
+"redirect.upgrade" = "Redirect would upgrade HTTP to HTTPS";
+"redirect.unresolved" = "Redirect location could not be safely classified";
+
+"probe.failure.dns_failure" = "The system resolver could not resolve this hostname.";
+"probe.failure.dns_timeout" = "DNS resolution exceeded its time limit.";
+"probe.failure.tcp_failure" = "A TCP connection could not be established.";
+"probe.failure.tcp_timeout" = "The TCP connection exceeded its time limit.";
+"probe.failure.tls_failure" = "The secure connection could not be established.";
+"probe.failure.tls_certificate" = "The server certificate is untrusted or does not match the hostname.";
+"probe.failure.tls_timeout" = "The TLS handshake exceeded its time limit.";
+"probe.failure.http_failure" = "The server closed the connection or an HTTP I/O error occurred.";
+"probe.failure.http_protocol" = "The server returned an invalid or unsupported HTTP response.";
+"probe.failure.http_timeout" = "Waiting for HTTP response headers exceeded its time limit.";
+"probe.failure.body_too_large" = "The response body exceeds the configured measurement limit.";
+"probe.failure.body_timeout" = "Reading the bounded response body exceeded its time limit.";
+"probe.failure.body_failure" = "The response body ended unexpectedly or could not be read.";
+"probe.failure.total_timeout" = "The measurement exceeded its overall time limit.";

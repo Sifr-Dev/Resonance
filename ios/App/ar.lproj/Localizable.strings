@@ -1,0 +1,73 @@
+"app.title" = "Resonance";
+"app.subtitle" = "مراقبة الشبكة عند الطلب";
+
+"tab.measure" = "قياس";
+"tab.history" = "السجل";
+
+"measure.title" = "قِس اتصالًا حقيقيًا";
+"measure.description" = "حلّل اسم المضيف، واتصل عبر TCP، وتحقّق من TLS، واقرأ استجابة HTTP محدودة. لا يعمل شيء في الخلفية.";
+"measure.url_label" = "رابط HTTP أو HTTPS";
+"measure.url_placeholder" = "https://example.com/";
+"measure.url_hint" = "طلب واحد · دون إعادة توجيه · حد الاستجابة 64 كيلوبايت";
+"measure.run" = "تشغيل القياس";
+"measure.cancel" = "إلغاء القياس";
+"measure.running_title" = "قياس اتصال حي";
+"measure.running_detail" = "DNS ← TCP ← TLS ← رؤوس HTTP ← جسم محدود";
+"measure.empty_title" = "لا يوجد قياس بعد";
+"measure.empty_body" = "تظهر المحاولات المكتملة هنا وفي السجل المحلي. لا توجد قراءات تجريبية.";
+"measure.footer" = "يستخدم التوقيت ساعة الجهاز الأحادية. يستخدم TLS ثقة النظام وSNI والتحقق من اسم المضيف. تُجرّب عنوان IP واحد مختار فقط؛ هذا ليس اختبار وصول متصفح.";
+"measure.failed" = "فشل القياس";
+"measure.http_status" = "HTTP %d";
+"measure.stage_format" = "المرحلة: %@ · %@";
+"measure.redirect_not_followed" = "لم تُتبع إعادة التوجيه · %@";
+"measure.card_hint" = "انقر نقرًا مزدوجًا لإظهار تفاصيل التوقيت أو إخفائها.";
+"measure.invalid_url" = "أدخل رابطًا كاملًا صالحًا، مثل https://example.com/.";
+"measure.details.resolved_address" = "العنوان المُحلّل";
+"measure.details.first_byte" = "أول بايت من الاستجابة";
+"measure.details.protocol" = "البروتوكول";
+"measure.details.interim" = "استجابات 1xx المؤقتة المتجاوزة";
+"measure.details.redirect_boundary" = "حد إعادة التوجيه";
+"measure.details.tls_protocol" = "بروتوكول TLS";
+"measure.details.tls_cipher" = "شفرة TLS";
+"measure.details.body_bytes" = "بايتات الاستجابة المهملة";
+
+"history.title" = "السجل المحلي";
+"history.count" = "تم تخزين %lld على هذا الجهاز · الحد الأقصى 2,000";
+"history.export_jsonl" = "تصدير JSONL";
+"history.export_csv" = "تصدير CSV";
+"history.clear" = "مسح السجل المحلي";
+"history.empty" = "لا توجد قياسات محلية بعد. شغّل قياسًا من تبويب القياس.";
+"history.clear_title" = "مسح السجل المحلي؟";
+"history.clear_body" = "سيؤدي هذا إلى حذف جميع سجلات القياس المحلية. لا يمكن التراجع.";
+"history.clear_confirm" = "مسح السجل";
+"history.clear_keep" = "الاحتفاظ بالسجل";
+
+"toast.cancelled" = "أُلغي القياس؛ لم يُضف أي سجل إلى السجل المحلي.";
+"toast.cleared" = "تم مسح السجل المحلي.";
+"toast.preparing_export" = "جارٍ تحضير التصدير…";
+"toast.export_failed" = "فشل التصدير. تعذّرت قراءة المستند المحدد أو الكتابة فيه.";
+"toast.unexpected" = "فشل القياس بشكل غير متوقع؛ لم يُضف أي سجل.";
+"toast.save_failed" = "اكتمل القياس، لكن تعذّر حفظ السجل المحلي.";
+"toast.clear_failed" = "تعذّر مسح السجل المحلي.";
+"toast.exported" = "تم تصدير %lld قياسًا بصيغة %@.";
+
+"redirect.same_origin" = "لم تُتبع إعادة التوجيه إلى النطاق نفسه";
+"redirect.cross_origin" = "لم تُتبع إعادة التوجيه إلى نطاق مختلف";
+"redirect.downgrade" = "ستخفّض إعادة التوجيه HTTPS إلى HTTP غير مشفّر";
+"redirect.upgrade" = "سترفع إعادة التوجيه HTTP إلى HTTPS";
+"redirect.unresolved" = "تعذّر تصنيف موقع إعادة التوجيه بأمان";
+
+"probe.failure.dns_failure" = "تعذّر على محلّل النظام حل اسم المضيف هذا.";
+"probe.failure.dns_timeout" = "تجاوز حل DNS حده الزمني.";
+"probe.failure.tcp_failure" = "تعذّر إنشاء اتصال TCP.";
+"probe.failure.tcp_timeout" = "تجاوز اتصال TCP حده الزمني.";
+"probe.failure.tls_failure" = "تعذّر إنشاء الاتصال الآمن.";
+"probe.failure.tls_certificate" = "شهادة الخادم غير موثوقة أو لا تطابق اسم المضيف.";
+"probe.failure.tls_timeout" = "تجاوز مصافحة TLS حدها الزمني.";
+"probe.failure.http_failure" = "أغلق الخادم الاتصال أو حدث خطأ إدخال/إخراج في HTTP.";
+"probe.failure.http_protocol" = "أعاد الخادم استجابة HTTP غير صالحة أو غير مدعومة.";
+"probe.failure.http_timeout" = "تجاوز انتظار رؤوس استجابة HTTP حده الزمني.";
+"probe.failure.body_too_large" = "يتجاوز جسم الاستجابة حد القياس المكوّن.";
+"probe.failure.body_timeout" = "تجاوز قراءة جسم الاستجابة المحدود حده الزمني.";
+"probe.failure.body_failure" = "انتهى جسم الاستجابة بشكل غير متوقع أو تعذّرت قراءته.";
+"probe.failure.total_timeout" = "تجاوز القياس حده الزمني الكلي.";
