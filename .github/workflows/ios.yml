@@ -1,0 +1,36 @@
+name: ios
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable-core:
+    name: Portable Swift core (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.1"
+      - name: Build and test portable modules
+        run: swift test --package-path ios
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resonance-ios-linux-tests
+          path: ios/.build/**/*.xctest
+          if-no-files-found: ignore
+
+  simulator:
+    name: Build and test iOS simulator (macOS, unsigned)
+    runs-on: macos-15
