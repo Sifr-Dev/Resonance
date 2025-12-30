@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "F7E664EE907A137111F229F6"
+               BlueprintIdentifier = "66D6DA09E739679946489502"
                BuildableName = "Resonance.app"
                BlueprintName = "Resonance"
                ReferencedContainer = "container:Resonance.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "F7E664EE907A137111F229F6"
+            BlueprintIdentifier = "66D6DA09E739679946489502"
             BuildableName = "Resonance.app"
             BlueprintName = "Resonance"
             ReferencedContainer = "container:Resonance.xcodeproj">
@@ -41,7 +41,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "8AD47F17E48AB7D6A71ECE65"
+               BlueprintIdentifier = "A7B72F1717C086AD76BABB6B"
                BuildableName = "ResonanceTests.xctest"
                BlueprintName = "ResonanceTests"
                ReferencedContainer = "container:Resonance.xcodeproj">
@@ -51,7 +51,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "7AC3966D37A5D5FC83CBDF67"
+               BlueprintIdentifier = "6810DB2E8C1F0E8ADE5F7027"
                BuildableName = "ResonanceUITests.xctest"
                BlueprintName = "ResonanceUITests"
                ReferencedContainer = "container:Resonance.xcodeproj">
@@ -73,7 +73,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "F7E664EE907A137111F229F6"
+            BlueprintIdentifier = "66D6DA09E739679946489502"
             BuildableName = "Resonance.app"
             BlueprintName = "Resonance"
             ReferencedContainer = "container:Resonance.xcodeproj">
@@ -90,7 +90,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "F7E664EE907A137111F229F6"
+            BlueprintIdentifier = "66D6DA09E739679946489502"
             BuildableName = "Resonance.app"
             BlueprintName = "Resonance"
             ReferencedContainer = "container:Resonance.xcodeproj">
