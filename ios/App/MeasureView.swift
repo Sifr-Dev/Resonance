@@ -85,10 +85,10 @@ struct MeasureView: View {
                     )
             )
             .accessibilityIdentifier("target_input")
-            .accessibilityLabel(L10n.urlLabel)
-            .accessibilityHint(L10n.urlHint)
+            .accessibilityLabel(Text(L10n.urlLabel))
+            .accessibilityHint(Text(L10n.string("measure.url_hint")))
 
-            Text(model.validationError ?? L10n.urlHint)
+            Text(model.validationError ?? L10n.string("measure.url_hint"))
                 .font(.caption)
                 .foregroundStyle(model.validationError == nil ? AppTheme.colors.onSurfaceVariantColor : AppTheme.colors.errorColor)
                 .accessibilityIdentifier("url_supporting_text")

@@ -67,6 +67,6 @@ struct TechnicalRow: View {
                 .multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(name): \(value)")
+        .accessibilityLabel(Text("\(name): \(value)"))
     }
 }
