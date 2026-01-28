@@ -33,7 +33,7 @@ struct HistoryView: View {
                         confirmingClear = true
                     } label: {
                         Image(systemName: "trash")
-                            .accessibilityLabel(L10n.clearHistory)
+                            .accessibilityLabel(Text(L10n.clearHistory))
                     }
                     .buttonStyle(.bordered)
                     .disabled(model.running || model.history.isEmpty)

@@ -49,7 +49,7 @@ final class SecureTransportConnection: ProbeConnection, @unchecked Sendable {
             SSLSetPeerDomainName(context, name, serverName.utf8.count)
         }
         guard nameStatus == errSecSuccess else {
-            SSLDisposeContext(context)
+            CFRelease(context)
             throw TLSFailure.handshake("Could not set the TLS server name")
         }
 
@@ -63,21 +63,21 @@ final class SecureTransportConnection: ProbeConnection, @unchecked Sendable {
                 if monotonicNanos() >= deadline { throw ProbeIOError.timeout }
                 continue
             }
-            SSLDisposeContext(context)
+            CFRelease(context)
             throw TLSFailure.handshake("TLS handshake failed with status \(status)")
         }
 
         var trust: SecTrust?
         let trustStatus = SSLCopyPeerTrust(context, &trust)
         guard trustStatus == errSecSuccess, let trust else {
-            SSLDisposeContext(context)
+            CFRelease(context)
             throw TLSFailure.handshake("Could not read the peer certificate")
         }
         let policy = SecPolicyCreateSSL(true, serverName as CFString)
         SecTrustSetPolicies(trust, [policy] as CFArray)
         var trustError: CFError?
         guard SecTrustEvaluateWithError(trust, &trustError) else {
-            SSLDisposeContext(context)
+            CFRelease(context)
             throw TLSFailure.certificate
         }
 
@@ -127,7 +127,8 @@ final class SecureTransportConnection: ProbeConnection, @unchecked Sendable {
             ioFailure = nil
             ioTimeoutMillis = max(1, Int((deadline - monotonicNanos()) / 1_000_000))
             let status = buffer.withUnsafeMutableBytes { rawBuffer -> OSStatus in
-                SSLRead(context, rawBuffer.baseAddress, rawBuffer.count, &processed)
+                guard let baseAddress = rawBuffer.baseAddress else { return errSecParam }
+                return SSLRead(context, baseAddress, rawBuffer.count, &processed)
             }
             if processed > 0 {
                 return Data(buffer[0..<processed])
@@ -147,7 +148,7 @@ final class SecureTransportConnection: ProbeConnection, @unchecked Sendable {
 
     func close() {
         SSLClose(context)
-        SSLDisposeContext(context)
+        CFRelease(context)
         base.close()
     }
 
@@ -209,7 +210,6 @@ final class SecureTransportConnection: ProbeConnection, @unchecked Sendable {
         case .tlsProtocol13: return "TLSv1.3"
         case .tlsProtocol12: return "TLSv1.2"
         case .tlsProtocol11: return "TLSv1.1"
-        case .tlsProtocol10: return "TLSv1.0"
         case .sslProtocol3: return "SSLv3"
         default: return "unknown"
         }
@@ -220,10 +220,20 @@ final class SecureTransportConnection: ProbeConnection, @unchecked Sendable {
         guard SSLGetNegotiatedCipher(context, &cipher) == errSecSuccess else {
             return "unknown"
         }
-        if let name = SSLCipherSuiteGetName(cipher) {
-            return String(cString: name)
+        switch UInt16(cipher) {
+        case 0x1301: return "TLS_AES_128_GCM_SHA256"
+        case 0x1302: return "TLS_AES_256_GCM_SHA384"
+        case 0x1303: return "TLS_CHACHA20_POLY1305_SHA256"
+        case 0xC02B: return "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
+        case 0xC02C: return "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
+        case 0xC02F: return "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+        case 0xC030: return "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+        case 0xCCA8: return "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+        case 0xCCA9: return "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256"
+        case 0x009C: return "TLS_RSA_WITH_AES_128_GCM_SHA256"
+        case 0x009D: return "TLS_RSA_WITH_AES_256_GCM_SHA384"
+        default: return String(format: "0x%04X", cipher)
         }
-        return String(format: "0x%04X", cipher)
     }
 }
 
