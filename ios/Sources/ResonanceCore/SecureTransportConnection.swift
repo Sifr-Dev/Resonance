@@ -49,7 +49,6 @@ final class SecureTransportConnection: ProbeConnection, @unchecked Sendable {
             SSLSetPeerDomainName(context, name, serverName.utf8.count)
         }
         guard nameStatus == errSecSuccess else {
-            CFRelease(context)
             throw TLSFailure.handshake("Could not set the TLS server name")
         }
 
@@ -63,21 +62,18 @@ final class SecureTransportConnection: ProbeConnection, @unchecked Sendable {
                 if monotonicNanos() >= deadline { throw ProbeIOError.timeout }
                 continue
             }
-            CFRelease(context)
             throw TLSFailure.handshake("TLS handshake failed with status \(status)")
         }
 
         var trust: SecTrust?
         let trustStatus = SSLCopyPeerTrust(context, &trust)
         guard trustStatus == errSecSuccess, let trust else {
-            CFRelease(context)
             throw TLSFailure.handshake("Could not read the peer certificate")
         }
         let policy = SecPolicyCreateSSL(true, serverName as CFString)
         SecTrustSetPolicies(trust, [policy] as CFArray)
         var trustError: CFError?
         guard SecTrustEvaluateWithError(trust, &trustError) else {
-            CFRelease(context)
             throw TLSFailure.certificate
         }
 
@@ -148,7 +144,6 @@ final class SecureTransportConnection: ProbeConnection, @unchecked Sendable {
 
     func close() {
         SSLClose(context)
-        CFRelease(context)
         base.close()
     }
 
