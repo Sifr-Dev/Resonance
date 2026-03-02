@@ -83,7 +83,7 @@ struct MeasurementCardView: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: AppTheme.spacing.small) {
-            Text(success ? L10n.httpStatus(measurement.responseCode ?? 0) : L10n.failed)
+            Text(success ? L10n.httpStatus(measurement.responseCode ?? 0) : L10n.string("measure.failed"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(success ? AppTheme.colors.primaryColor : AppTheme.colors.errorColor)
             Spacer(minLength: 0)
@@ -106,34 +106,34 @@ struct MeasurementCardView: View {
                 }
             }
             if let address = measurement.resolvedAddress {
-                TechnicalRow(name: L10n.resolvedAddress, value: address)
+                TechnicalRow(name: L10n.string("measure.details.resolved_address"), value: address)
             }
             if let firstByte = measurement.firstResponseByteNanos {
-                TechnicalRow(name: L10n.firstResponseByte, value: formatMilliseconds(firstByte))
+                TechnicalRow(name: L10n.string("measure.details.first_byte"), value: formatMilliseconds(firstByte))
             }
             if let version = measurement.httpVersion {
-                TechnicalRow(name: L10n.protocolLabel, value: "HTTP/\(version)")
+                TechnicalRow(name: L10n.string("measure.details.protocol"), value: "HTTP/\(version)")
             }
             if let interim = measurement.interimResponses, interim > 0 {
-                TechnicalRow(name: L10n.interimLabel, value: String(interim))
+                TechnicalRow(name: L10n.string("measure.details.interim"), value: String(interim))
             }
             if let kind = measurement.redirectKind {
-                TechnicalRow(name: L10n.redirectBoundary, value: kind.wireName)
+                TechnicalRow(name: L10n.string("measure.details.redirect_boundary"), value: kind.wireName)
             }
             if let protocolName = measurement.tlsProtocol {
-                TechnicalRow(name: L10n.tlsProtocol, value: protocolName)
+                TechnicalRow(name: L10n.string("measure.details.tls_protocol"), value: protocolName)
             }
             if let cipher = measurement.tlsCipherSuite {
-                TechnicalRow(name: L10n.tlsCipher, value: cipher)
+                TechnicalRow(name: L10n.string("measure.details.tls_cipher"), value: cipher)
             }
             if let bytes = measurement.bodyBytes {
-                TechnicalRow(name: L10n.bodyBytesDiscarded, value: String(bytes))
+                TechnicalRow(name: L10n.string("measure.details.body_bytes"), value: String(bytes))
             }
         }
     }
 
     private var accessibilitySummary: String {
-        let status = success ? L10n.httpStatus(measurement.responseCode ?? 0) : L10n.failed
+        let status = success ? L10n.httpStatus(measurement.responseCode ?? 0) : L10n.string("measure.failed")
         return "\(status), \(measurement.target), \(formatMilliseconds(measurement.totalNanos))"
     }
 
