@@ -39,7 +39,7 @@ final class ResonanceUITests: XCTestCase {
         )
         defer { server.stop() }
         let app = launchApp()
-        app.addUIInterruptionMonitor(withDescription: "Local network") { alert in
+        addUIInterruptionMonitor(withDescription: "Local network") { alert in
             if alert.buttons["Allow"].exists {
                 alert.buttons["Allow"].tap()
                 return true
