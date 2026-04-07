@@ -40,6 +40,21 @@ public struct SystemHostResolver: HostResolver {
     public init() {}
 
     public func resolve(host: String) throws -> [ResolvedAddress] {
+        // Numeric addresses do not require a DNS transaction. Handling them
+        // directly also keeps loopback measurements working in environments
+        // where AI_ADDRCONFIG excludes the only configured interface.
+        if host.contains(":") {
+            var address = in6_addr()
+            if host.withCString({ inet_pton(AF_INET6, $0, &address) }) == 1 {
+                return [ResolvedAddress(host: host.lowercased(), family: .ipv6)]
+            }
+        } else if host.allSatisfy({ $0.isNumber || $0 == "." }) {
+            var address = in_addr()
+            if host.withCString({ inet_pton(AF_INET, $0, &address) }) == 1 {
+                return [ResolvedAddress(host: host, family: .ipv4)]
+            }
+        }
+
         var hints = addrinfo()
         hints.ai_family = AF_UNSPEC
         hints.ai_socktype = socketStreamType
