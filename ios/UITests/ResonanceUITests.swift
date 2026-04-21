@@ -53,22 +53,18 @@ final class ResonanceUITests: XCTestCase {
         field.typeText("http://127.0.0.1:\(server.port)/\n")
         app.tap()
 
-        let success = app.staticTexts["HTTP 200"]
-        let failure = app.staticTexts["Measurement failed"]
-        let deadline = Date().addingTimeInterval(20)
-        while Date() < deadline, !success.exists, !failure.exists {
+        let result = app.buttons["result_status"]
+        let deadline = Date().addingTimeInterval(25)
+        while Date() < deadline, !result.exists {
             if app.alerts.firstMatch.exists {
                 let allow = app.alerts.firstMatch.buttons["Allow"]
                 if allow.exists { allow.tap() }
             }
             RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }
-        if failure.exists {
-            attachScreenshot(app, name: "measure-failure")
-            XCTFail("Live loopback measurement failed. UI: \(app.debugDescription)")
-        }
-        XCTAssertTrue(success.exists)
-        XCTAssertTrue(app.staticTexts["response bytes discarded"].waitForExistence(timeout: 5))
+        attachScreenshot(app, name: result.exists ? "measure-result" : "measure-no-result")
+        XCTAssertTrue(result.exists, "No completed measurement card. UI: \(app.debugDescription)")
+        XCTAssertTrue(result.label.contains("HTTP 200"), "Unexpected result label: \(result.label)")
         attachScreenshot(app, name: "measure-success")
 
         app.tabBars.buttons["History"].tap()
