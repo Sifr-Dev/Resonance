@@ -53,18 +53,20 @@ final class HistoryStoreTests: XCTestCase {
     }
 
     func testAtomicRetentionRemovesOldestRows() async throws {
-        let store = HistoryStore(fileURL: directory.appendingPathComponent("history.json"))
-        for index in 0..<(HistoryStore.maxEntries + 3) {
+        XCTAssertEqual(HistoryStore.maxEntries, 2_000)
+        let limit = 10
+        let store = HistoryStore(fileURL: directory.appendingPathComponent("history.json"), maxEntries: limit)
+        for index in 0..<(limit + 3) {
             try await store.append(ProbeMeasurement(
                 target: "http://example.com/\(index)", startedAtEpochMillis: Int64(index),
                 outcome: .success, totalNanos: 1, stages: []
             ))
         }
         let count = await store.count()
-        XCTAssertEqual(count, HistoryStore.maxEntries)
+        XCTAssertEqual(count, limit)
         let rows = await store.all()
         XCTAssertTrue(rows.allSatisfy { $0.startedAtEpochMillis >= 3 })
-        XCTAssertEqual(rows.first?.startedAtEpochMillis, Int64(HistoryStore.maxEntries + 2))
+        XCTAssertEqual(rows.first?.startedAtEpochMillis, Int64(limit + 2))
     }
 
     func testClearDeletesOnlyLocalHistory() async throws {
