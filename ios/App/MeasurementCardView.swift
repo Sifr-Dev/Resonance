@@ -78,6 +78,7 @@ struct MeasurementCardView: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier(compact ? "history_measurement_\(measurement.id)" : "result_status")
         .accessibilityLabel(Text(accessibilitySummary))
+        .accessibilityValue(Text(accessibilityDetails))
         .accessibilityHint(Text(L10n.string("measure.card_hint")))
     }
 
@@ -130,6 +131,21 @@ struct MeasurementCardView: View {
                 TechnicalRow(name: L10n.string("measure.details.body_bytes"), value: String(bytes))
             }
         }
+    }
+
+    private var accessibilityDetails: String {
+        var rows: [String] = []
+        for stage in StageName.allCases {
+            if let duration = measurement.duration(stage) {
+                rows.append("\(stage.wireName) \(formatMilliseconds(duration))")
+            }
+        }
+        if let address = measurement.resolvedAddress { rows.append(address) }
+        if let version = measurement.httpVersion { rows.append("HTTP/\(version)") }
+        if let protocolName = measurement.tlsProtocol { rows.append(protocolName) }
+        if let cipher = measurement.tlsCipherSuite { rows.append(cipher) }
+        if let bytes = measurement.bodyBytes { rows.append(String(bytes)) }
+        return rows.joined(separator: ", ")
     }
 
     private var accessibilitySummary: String {
