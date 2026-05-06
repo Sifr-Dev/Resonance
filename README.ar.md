@@ -279,6 +279,25 @@ docs/                            architecture, verification and engineering log
 - مخططات تصدير إضافية واستيراد.
 - تأهيل الشبكات الفيزيائية.
 
+## تطبيق iOS الأصلي
+
+يحتوي `ios/` على تطبيق SwiftUI أصلي بعقد القياس نفسه: حزم Swift للدومين
+والبيانات والسمة، ونقل TCP حقيقي عبر POSIX، وTLS عبر SecureTransport مع ثقة
+النظام والتحقق من اسم المضيف، وسجل محلي محدود، وتصدير JSONL/CSV عبر منتقي
+المستندات. لا توجد قياسات تجريبية؛ الحالات الفارغة والتشغيل والنجاح والفشل
+مدفوعة بالمحرك الحقيقي.
+
+```sh
+swift test --package-path ios
+xcodebuild -project ios/Resonance.xcodeproj -scheme Resonance \
+  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO test
+```
+
+راجع [docs/IOS_PARITY.md](docs/IOS_PARITY.md) و
+[docs/ar/IOS_PARITY.md](docs/ar/IOS_PARITY.md)، وسجل التحقق الفعلي في
+[docs/IOS_VERIFICATION.md](docs/IOS_VERIFICATION.md).
+
 ## الترخيص
 
 MIT؛ راجع [LICENSE](LICENSE).

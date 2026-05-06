@@ -209,3 +209,23 @@ suites, 0 failures, 0 errors, 0 skipped. `lintDebug` passed with
 `warningsAsErrors`. `app/build/outputs/apk/debug/app-debug.apk` assembled
 (19,936,133 bytes); `aapt2 dump badging` reports
 `package: name='io.resonance.observability'` and `application-label:'Resonance'`.
+
+## iOS parity (2025-01-06)
+
+The native SwiftUI implementation under `ios/` was verified separately; see
+[IOS_VERIFICATION.md](IOS_VERIFICATION.md) for the full commands and results.
+Summary:
+
+- Linux portable Swift package: **57 tests, 0 failures**.
+- Hosted macOS CI (`ios.yml`, run
+  [46393115465](https://github.com/Sifr-Dev/Resonance/actions/runs/46393115465),
+  commit `9f0571a`): **8 app unit tests, 4 simulator UI tests, 0 failures**,
+  unsigned simulator build.
+- The UI suite performs one real loopback HTTP 200 measurement through the
+  app's POSIX/HTTP engine and asserts the row enters local history.
+- Physical-device install, a successful real TLS handshake, certificate
+  failure classification, RTL/Dynamic Type/VoiceOver review and export-picker
+  save are **not** verified yet.
+
+`git diff main -- app` is empty: Android behaviour and its recorded evidence
+are unchanged.
