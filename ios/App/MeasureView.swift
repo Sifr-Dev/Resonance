@@ -115,6 +115,7 @@ struct MeasureView: View {
             .accessibilityElement(children: .combine)
         } else if let latest = model.latest {
             MeasurementCardView(measurement: latest, compact: false)
+                .id(latest.id)
         } else {
             ResonanceCard {
                 VStack(alignment: .leading, spacing: AppTheme.spacing.small) {
