@@ -2,7 +2,15 @@ name: ios
 
 on:
   push:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'README*'
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'README*'
   workflow_dispatch:
 
 permissions:
