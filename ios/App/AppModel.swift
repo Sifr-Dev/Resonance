@@ -26,6 +26,7 @@ final class AppModel: ObservableObject {
     private let exporter: MeasurementExporter
     private var probeTask: Task<Void, Never>?
     private var messageTask: Task<Void, Never>?
+    private var pendingExport: ExportRequest?
     private var started = false
 
     init(
@@ -137,23 +138,27 @@ final class AppModel: ObservableObject {
             let contentType: UTType = format == .csv
                 ? .commaSeparatedText
                 : (UTType(filenameExtension: "jsonl") ?? .json)
-            exportRequest = ExportRequest(
+            let request = ExportRequest(
                 document: ExportDocument(data: data),
                 contentType: contentType,
                 filename: "resonance-\(stamp).\(format.fileExtension)",
                 count: snapshot.count,
                 format: format
             )
+            pendingExport = request
+            exportRequest = request
         }
     }
 
     func finishExport(_ result: Result<URL, Error>) {
-        guard let request = exportRequest else { return }
+        guard let request = exportRequest ?? pendingExport else { return }
         exportRequest = nil
+        pendingExport = nil
         switch result {
         case .success:
             showMessage(L10n.exported(request.count, L10n.formatName(request.format)))
-        case .failure:
+        case .failure(let error):
+            if (error as NSError).code == NSUserCancelledError { return }
             showMessage(L10n.toastExportFailed)
         }
     }
