@@ -135,6 +135,9 @@ Accessibility identifiers used by the tests include `target_input`,
 - Failure messages are localized by key in the UI while the persisted
   `failure_message` remains the canonical English value used by exports, so
   export consumers see stable schema content.
+- Target-validation messages come from the shared domain contract and remain
+  canonical English, matching Android; they can be keyed when the contract
+  localizes them.
 - Layout uses leading/trailing semantics, Dynamic Type text styles, and
   non-colour status text. Cards are buttons with labels/hints and expandable
   detail rows combine label and value for VoiceOver.

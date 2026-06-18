@@ -8,7 +8,9 @@ Local Linux results and hosted macOS results are deliberately separated.
 - Host for portable tests: Linux x86-64, Docker image `swift:6.1` (the
   workstation has no native Swift/Xcode installation).
 - Hosted macOS: GitHub Actions `macos-15`, Xcode 16.4, iPhone 16 Pro
-  simulator, iOS runtime selected with `OS=latest`.
+  simulator, iOS runtime selected with `OS=latest`. Final code run:
+  [46399994456](https://github.com/Sifr-Dev/Resonance/actions/runs/46399994456)
+  at `079560c`.
 - Xcode project: `ios/Resonance.xcodeproj`, object version 60, iOS 17
   deployment target, unsigned simulator build.
 
@@ -22,9 +24,8 @@ docker run --rm -u 1000:1000 -e HOME=/tmp \
 ```
 
 Result: **57 tests, 0 failures, 0 unexpected failures**. After reducing the
-retention fixture to a 10-row limit, the suite completes in **1.28 s** locally.
-The same command passed in the hosted Linux CI job (`57 tests`, 10.767 s with
-the larger fixture).
+retention fixture to a 10-row limit, the suite completes in **1.28 s** locally
+and **2.021 s** in the final hosted Linux CI job.
 
 Coverage:
 
@@ -57,9 +58,9 @@ xcodebuild -project ios/Resonance.xcodeproj -scheme Resonance \
   test
 ```
 
-Result: `ResonanceTests` **8 tests, 0 failures**; `ResonanceUITests`
-**4 tests, 0 failures**. The app and test bundles compiled without signing
-secrets. No archive/export or device install is attempted in CI.
+Result: `ResonanceTests` **8 tests, 0 failures** (18.335 s); `ResonanceUITests`
+**4 tests, 0 failures** (64.598 s). The app and test bundles compiled without
+signing secrets. No archive/export or device install is attempted in CI.
 
 ## End-to-end simulator measurement
 
@@ -81,8 +82,8 @@ marketing images.
 ## Hosted CI
 
 - Workflow: `.github/workflows/ios.yml`
-- Run: [46393115465](https://github.com/Sifr-Dev/Resonance/actions/runs/46393115465)
-- Commit: `9f0571a0af25a6fe1861542352355d0ab200253d`
+- Run: [46399994456](https://github.com/Sifr-Dev/Resonance/actions/runs/46399994456)
+- Commit: `079560c0424880066f0f80245acf73c84f94e520`
 - Jobs: `Portable Swift core (Linux)` **success**, `Build and test iOS
   simulator (macOS, unsigned)` **success**.
 
