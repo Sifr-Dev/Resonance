@@ -218,8 +218,8 @@ Summary:
 
 - Linux portable Swift package: **57 tests, 0 failures**.
 - Hosted macOS CI (`ios.yml`, run
-  [46393115465](https://github.com/Sifr-Dev/Resonance/actions/runs/46393115465),
-  commit `9f0571a`): **8 app unit tests, 4 simulator UI tests, 0 failures**,
+  [46399994456](https://github.com/Sifr-Dev/Resonance/actions/runs/46399994456),
+  commit `079560c`): **8 app unit tests, 4 simulator UI tests, 0 failures**,
   unsigned simulator build.
 - The UI suite performs one real loopback HTTP 200 measurement through the
   app's POSIX/HTTP engine and asserts the row enters local history.
