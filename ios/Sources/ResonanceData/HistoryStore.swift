@@ -133,8 +133,15 @@ public enum ResonanceStoreLocation {
             appropriateFor: nil,
             create: true
         )
-        let folder = root.appendingPathComponent("Resonance", isDirectory: true)
+        var folder = root.appendingPathComponent("Resonance", isDirectory: true)
         try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+        #if canImport(Darwin)
+        // Android excludes both stores from backup. Keep the same promise on
+        // iOS instead of allowing measurements into an iCloud backup.
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? folder.setResourceValues(values)
+        #endif
         return folder
     }
 }
