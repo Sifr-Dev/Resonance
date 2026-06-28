@@ -100,6 +100,8 @@ trust-all path in the app.
   scheduling, or ambient traffic, matching the Android scope.
 - iOS may show the system local-network permission prompt for some hosts. The
   Info.plist usage string explains the single user-initiated request.
+- The iOS store directory is marked excluded from backup, matching Android's
+  backup rules for measurements and settings.
 - The app uses a JSON file for the 2,000-row local history instead of SQLite.
   Writes are atomic and the retention/order contract is the same.
 
