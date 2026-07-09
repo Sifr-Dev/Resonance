@@ -9,8 +9,8 @@ Local Linux results and hosted macOS results are deliberately separated.
   workstation has no native Swift/Xcode installation).
 - Hosted macOS: GitHub Actions `macos-15`, Xcode 16.4, iPhone 16 Pro
   simulator, iOS runtime selected with `OS=latest`. Final code run:
-  [46399994456](https://github.com/Sifr-Dev/Resonance/actions/runs/46399994456)
-  at `079560c`.
+  [46404227675](https://github.com/Sifr-Dev/Resonance/actions/runs/46404227675)
+  at `b8b114e`.
 - Xcode project: `ios/Resonance.xcodeproj`, object version 60, iOS 17
   deployment target, unsigned simulator build.
 
@@ -25,7 +25,7 @@ docker run --rm -u 1000:1000 -e HOME=/tmp \
 
 Result: **57 tests, 0 failures, 0 unexpected failures**. After reducing the
 retention fixture to a 10-row limit, the suite completes in **1.28 s** locally
-and **2.021 s** in the final hosted Linux CI job.
+and **2.802 s** in the final hosted Linux CI job.
 
 Coverage:
 
@@ -58,8 +58,8 @@ xcodebuild -project ios/Resonance.xcodeproj -scheme Resonance \
   test
 ```
 
-Result: `ResonanceTests` **8 tests, 0 failures** (18.335 s); `ResonanceUITests`
-**4 tests, 0 failures** (64.598 s). The app and test bundles compiled without
+Result: `ResonanceTests` **8 tests, 0 failures** (0.947 s); `ResonanceUITests`
+**4 tests, 0 failures** (82.311 s). The app and test bundles compiled without
 signing secrets. No archive/export or device install is attempted in CI.
 
 ## End-to-end simulator measurement
@@ -82,8 +82,8 @@ marketing images.
 ## Hosted CI
 
 - Workflow: `.github/workflows/ios.yml`
-- Run: [46399994456](https://github.com/Sifr-Dev/Resonance/actions/runs/46399994456)
-- Commit: `079560c0424880066f0f80245acf73c84f94e520`
+- Run: [46404227675](https://github.com/Sifr-Dev/Resonance/actions/runs/46404227675)
+- Commit: `b8b114ecc49e77d80b384d559c719c6aa44716ed`
 - Jobs: `Portable Swift core (Linux)` **success**, `Build and test iOS
   simulator (macOS, unsigned)` **success**.
 
