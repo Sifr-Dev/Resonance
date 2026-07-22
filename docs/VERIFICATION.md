@@ -2,8 +2,8 @@
 
 **English** | [العربية](ar/VERIFICATION.md)
 
-Recorded 2025-01-06 on the engineering workstation. Every command below was
-executed; results are copied from the actual Gradle output, not predicted.
+Every command below was run with the repository toolchain; results are copied
+from the Gradle output.
 
 ## Environment
 
