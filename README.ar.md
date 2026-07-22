@@ -1,65 +1,49 @@
 <div dir="rtl" align="right">
 
-<p align="center"><img src="assets/negative-mark.svg" alt="Negative" width="72" height="72"></p>
-
 # Resonance
-
-**قياسات HTTP(S) متعمّدة وعند الطلب على Android، بمقابس (sockets) حقيقية وأعطال مصنّفة.**
 
 [English](README.md) | **العربية**
 
 [![Kotlin](https://img.shields.io/badge/KOTLIN-7f52ff?style=for-the-badge&logo=kotlin&logoColor=white&labelColor=1b1f27)](https://kotlinlang.org/)
 [![Android](https://img.shields.io/badge/ANDROID-API%2026%2B-3ddc84?style=for-the-badge&logo=android&logoColor=0b0d10&labelColor=1b1f27)](https://developer.android.com/)
+[![Swift](https://img.shields.io/badge/SWIFT-5-F05138?style=for-the-badge&logo=swift&logoColor=white&labelColor=1b1f27)](https://swift.org/)
+[![iOS](https://img.shields.io/badge/iOS-17%2B-000000?style=for-the-badge&logo=apple&logoColor=white&labelColor=1b1f27)](https://developer.apple.com/ios/)
 [![CI](https://github.com/Sifr-Dev/Resonance/actions/workflows/verification.yml/badge.svg)](https://github.com/Sifr-Dev/Resonance/actions/workflows/verification.yml)
+[![iOS CI](https://github.com/Sifr-Dev/Resonance/actions/workflows/ios.yml/badge.svg)](https://github.com/Sifr-Dev/Resonance/actions/workflows/ios.yml)
 [![License: MIT](https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=1b1f27)](LICENSE)
 
-تمتلك Resonance هويتها من طرف إلى طرف: مشروع Gradle ومعرّف تطبيق Android ومساحة
-أسماء Kotlin وقاعدة بيانات Room وملف DataStore وصيغة التصدير ومخرجات CI كلها
-باسم `Resonance` / `io.resonance.observability`. لم تبقَ في الشجرة أي أسماء أو
-حزم أو معرّفات `pulse` قديمة.
+تطبيق أندرويد وiOS يقيس طلب HTTP أو HTTPS واحدًا في كل مرة. يحل اسم المضيف،
+ويفتح مقبس TCP حقيقيًا، ويجري مصافحة TLS مع التحقق عند الحاجة، ويقرأ استجابة
+محدودة، ويعرض أزمنة DNS وTCP وTLS والترويسات والمحتوى منفصلة. الأخطاء مصنّفة
+(DNS والاتصال والشهادة والبروتوكول والمهلة وحد الحجم) وليست "خطأ" عامًا.
+
+يقيس فقط عند الضغط. لا استطلاع دوري ولا تحليلات ولا مراقب في الخلفية.
+
+يتطلب أندرويد 8.0 (المستوى 26) أو أحدث، وiOS 17 أو أحدث.
 
 ## نظرة عامة
 
-Resonance تطبيق Android لقياس طلب HTTP أو HTTPS واحد في كل مرة. يحلّ اسم
-المضيف عبر محلّل المنصة، ويفتح مقبس TCP حقيقيًا، وينفّذ TLS متحقَّقًا منه عندما
-يقتضي المخطط ذلك، ويقرأ استجابة محدودة، ويعرض أزمنة DNS وTCP وTLS والترويسات
-والجسم كلًّا على حدة. لا تحدث القياسات إلا بعد إجراء من المستخدم؛ لا استطلاع
-دوري ولا تحليلات ولا مراقبة في الخلفية.
+نسخة أندرويد مكتوبة بـ Kotlin وCompose وRoom، ونسخة iOS مكتوبة بـ SwiftUI فوق
+حزمة Swift محمولة. تستخدم النسختان عقد القياس نفسه: محلّل المنصة، ومقبس حقيقي،
+وTLS متحقَّق منه، وقراءة محدودة، وأعطال مصنّفة.
 
 ## الإمكانات الحالية
 
 - **قياس DNS وTCP وTLS وHTTP حقيقي** مع SNI والتحقق من اسم المضيف وثقة
-  المنصة. الإثبات:
-  `app/src/main/java/io/resonance/observability/probe/AndroidNetworkProbe.kt`،
-  `.../probe/NetworkProbe.kt`،
-  `app/src/test/.../probe/LocalTlsFixtureTest.kt`.
+  المنصة.
 - **حدود أعطال مصنّفة** لأعطال DNS والاتصال والشهادة والبروتوكول والمهلة وحد
-  الجسم؛ وحالة HTTP 4xx/5xx قياس مكتمل. الإثبات: `NetworkProbe.kt`؛
-  `app/src/test/.../probe/LocalHttpFixtureTest.kt`.
-- **قراءات جسم محدودة** بسقف 64 KiB دون حفظ الحمولة. الإثبات:
-  `NetworkProbe.readBody`؛ `LocalHttpFixtureTest`
-  (`declared oversized body fails before reading body`،
-  `chunked body larger than limit fails`).
+  الجسم؛ وحالة HTTP 4xx/5xx قياس مكتمل.
+- **قراءات جسم محدودة** بسقف 64 KiB دون حفظ الحمولة.
 - **معالجة الاستجابات المؤقتة 1xx**: تُستهلك `100 Continue` و`103 Early
   Hints` حتى الحالة النهائية، وتُعدّ، وتُضمَّن في زمن الترويسات؛ و`101`
   والاستجابات المؤقتة غير المحدودة أعطال بروتوكول مصنّفة.
-  الإثبات: `app/src/test/.../probe/InterimResponseTest.kt` (8 حالات).
 - **تصنيف إعادة التوجيه دون اتباعها**: يُختصر أول `Location` إلى
   `scheme://authority` ويُصنَّف same-origin أو cross-origin أو upgrade أو
   downgrade أو unresolved، فلا تُحفظ بيانات اعتماد ولا مسارات.
-  الإثبات: `.../probe/RedirectClassifier.kt`،
-  `app/src/test/.../probe/RedirectBoundaryTest.kt`.
-- **إلغاء محاولة نشطة** دون تخزينها. الإثبات:
-  `NetworkProbe.closeActiveSocket`؛ `LocalHttpFixtureTest`
-  (`cancelled blocked body is not converted to failure`).
+- **إلغاء محاولة نشطة** دون تخزينها.
 - **سجل محلي وتصدير**: يحتفظ Room بما يصل إلى 2,000 محاولة؛ ويجري تصدير JSONL
   وCSV مُصدَّرين عبر منتقي مستندات Android.
-  الإثبات: `.../data/MeasurementDao.kt`، `.../data/HistoryRepository.kt`،
-  `.../export/MeasurementExporter.kt`،
-  `app/src/test/.../export/MeasurementExporterTest.kt`.
 - **لا نسخ احتياطي للقياسات أو الإعدادات**؛ يستثني النسخ كلا المخزنين.
-  الإثبات: `app/src/main/res/xml/backup_rules.xml`،
-  `app/src/main/res/xml/data_extraction_rules.xml`.
 
 ## التثبيت والإعداد
 
@@ -215,24 +199,19 @@ docs/                            architecture, verification and engineering log
 
 ## التحقق
 
-نُفِّذ في 2025-01-06 على Linux x86-64 مع غلاف Gradle في المستودع وAndroid SDK
-36:
-
 ```sh
 ./gradlew --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-النتيجة المرصودة: `BUILD SUCCESSFUL`؛ **47 اختبار وحدة، 0 فشل، 0 خطأ، 0
-تخطٍّ**؛ نجاح `lintDebug`؛ تجميع `app-debug.apk`.
+`BUILD SUCCESSFUL`؛ **47 اختبار وحدة، 0 فشل، 0 خطأ، 0 تخطٍّ**؛ نجاح
+`lintDebug`؛ تجميع `app-debug.apk`.
 
-لم تُشغَّل الاختبارات الآلية (instrumented) على محطة العمل تلك (لم يُستخدم
-محاكٍ مُقلع). لكنها تعمل في CI: تشغيل سير العمل
-[46269556080](https://github.com/Sifr-Dev/Resonance/actions/runs/46269556080)
-على الالتزام `07d72d5` نجح في الوظيفتين — اختبارات وحدة JVM و`lintDebug`
-و`assembleDebug` في واحدة، و`connectedDebugAndroidTest` على محاكٍ API 36 في
-الأخرى — ورفع أثر `resonance-debug-apk`. ويسجّل المستودع أيضًا تشغيل محاكٍ
-محليًا سابقًا على API 36 في [docs/VERIFICATION.md](docs/VERIFICATION.md)
-  (والنسخة العربية: [docs/ar/VERIFICATION.md](docs/ar/VERIFICATION.md)).
+العدد الرئيسي هو اختبارات وحدة JVM من `app/src/test`، واحد لكل دالة `@Test`.
+وتُعدّ الاختبارات الآلية الـ21 في `app/src/androidTest` منفصلة لأنها تحتاج جهازًا
+أو محاكيًا؛ ومجموعتا المصدر تحويان 68 دالة `@Test`. يشغّل CI المجموعتين، بما
+فيها `connectedDebugAndroidTest` على محاكٍ API 36، ويرفع ملف APK للتطوير. سجل
+التحقق الكامل في [docs/VERIFICATION.md](docs/VERIFICATION.md)
+(والنسخة العربية: [docs/ar/VERIFICATION.md](docs/ar/VERIFICATION.md)).
 
 ## استكشاف الأخطاء وإصلاحها
 
@@ -267,10 +246,10 @@ docs/                            architecture, verification and engineering log
 - هذا ليس اختبار وصول متصفح، ولا ping ICMP، ولا قياسًا لجودة Wi-Fi أو الشبكة
   الخلوية أو VPN الفيزيائية.
 - لا مراقبة خلفية ولا فحوص مجدولة ولا تحليلات ولا مزامنة سحابية.
-- التغطية الآلية تعتمد على محاكٍ/جهاز ولم تُنفَّذ في التحقق المحلي أعلاه.
+- التغطية الآلية تعتمد على محاكٍ أو جهاز؛ يشغّلها CI، أما محليًا فتحتاج جهازًا مُقلعًا.
 - يحتفظ Room بـ 2,000 محاولة كحد أقصى؛ وتُقلَّم الصفوف الأقدم.
 
-## خارطة الطريق (غير منفّذة)
+## ما لا يفعله
 
 - تسابق اتصال متعدد العناوين بترتيب موثّق.
 - دعم HTTP/2 وALPN.
@@ -304,6 +283,6 @@ MIT؛ راجع [LICENSE](LICENSE).
 
 ---
 
-[English README](README.md) · [Negative](https://github.com/Sifr-Dev)
+[English README](README.md)
 
 </div>
