@@ -28,39 +28,21 @@ contract: platform resolver, real socket, verified TLS, bounded read, typed
 failure.
 
 ## Current capabilities
-
 - **Real DNS, TCP, TLS and HTTP measurement** with SNI, hostname verification
-  and platform trust. Proof: `app/src/main/java/io/resonance/observability/probe/
-  AndroidNetworkProbe.kt`, `.../probe/NetworkProbe.kt`,
-  `app/src/test/.../probe/LocalTlsFixtureTest.kt`.
+  and platform trust.
 - **Typed failure boundaries** for DNS, connect, certificate, protocol,
   timeout and body-limit failures; HTTP 4xx/5xx is a completed measurement.
-  Proof: `NetworkProbe.kt`;
-  `app/src/test/.../probe/LocalHttpFixtureTest.kt`.
 - **Bounded body reads** with a 64 KiB cap and no payload persistence.
-  Proof: `NetworkProbe.readBody`;
-  `LocalHttpFixtureTest` (`declared oversized body fails before reading body`,
-  `chunked body larger than limit fails`).
 - **Interim 1xx handling**: `100 Continue` and `103 Early Hints` are consumed
   until the final status, counted, and included in header timing; `101` and
   unbounded interim responses are typed protocol failures.
-  Proof: `app/src/test/.../probe/InterimResponseTest.kt` (8 cases).
 - **Redirect classification without following**: the first `Location` is
   reduced to `scheme://authority` and classified as same-origin, cross-origin,
   upgrade, downgrade or unresolved, so credentials and paths are not stored.
-  Proof: `.../probe/RedirectClassifier.kt`,
-  `app/src/test/.../probe/RedirectBoundaryTest.kt`.
 - **Cancellation of an active attempt** without storing it.
-  Proof: `NetworkProbe.closeActiveSocket`;
-  `LocalHttpFixtureTest` (`cancelled blocked body is not converted to failure`).
 - **Local history and export**: Room retains up to 2,000 attempts; versioned
   JSONL and CSV export goes through the Android document picker.
-  Proof: `.../data/MeasurementDao.kt`, `.../data/HistoryRepository.kt`,
-  `.../export/MeasurementExporter.kt`,
-  `app/src/test/.../export/MeasurementExporterTest.kt`.
 - **No backup of measurements or settings**; backups exclude both stores.
-  Proof: `app/src/main/res/xml/backup_rules.xml`,
-  `app/src/main/res/xml/data_extraction_rules.xml`.
 
 ## Install
 
