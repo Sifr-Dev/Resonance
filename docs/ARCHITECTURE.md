@@ -28,7 +28,7 @@ The first resolved address is intentional, explicit scope—not Happy Eyeballs, 
 
 ## Persistence and export
 
-Room stores completed successes and failures in a single measurement table (schema 2, with a shipped `MIGRATION_1_2` that only adds nullable `interimResponses`, `redirectTarget`, and `redirectKind` columns, so pre-existing rows keep an honest null rather than a backfilled value) with nullable stage, failure, and redirect metadata, up to 2,000 newest entries. In-memory Room tests exercise real SQLite on Android. DataStore stores only the last normalized target. Response bodies, cookies, authorization, request headers, and TLS private/session secrets are never stored.
+Room stores completed successes and failures in a single measurement table (schema 2, with a shipped `MIGRATION_1_2` that only adds nullable `interimResponses`, `redirectTarget`, and `redirectKind` columns, so pre-existing rows keep a null rather than a backfilled value) with nullable stage, failure, and redirect metadata, up to 2,000 newest entries. In-memory Room tests exercise real SQLite on Android. DataStore stores only the last normalized target. Response bodies, cookies, authorization, request headers, and TLS private/session secrets are never stored.
 
 History navigation and exports are user initiated. The Storage Access Framework is the only export destination. JSONL has a version-2 envelope and a schema version on each measurement; CSV has a schema-version column. Schema 2 is a strictly additive change over 1: three new fields, no renamed or retyped column. Exporters stream UTF-8 and correctly escape JSON/CSV. See [VERIFICATION.md](VERIFICATION.md) for actual rather than intended validation.
 
