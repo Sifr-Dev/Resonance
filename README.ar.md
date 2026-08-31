@@ -69,7 +69,7 @@ sdk.dir=/path/to/android-sdk
 
 ```sh
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --max-workers=2
-# With a booted API 26+ emulator or device:
+# مع محاكٍ أو جهاز يعمل بـ API 26 أو أحدث:
 ./gradlew :app:connectedDebugAndroidTest --max-workers=2
 ```
 
@@ -137,10 +137,26 @@ TLS إطلاقًا.
    وعلى API 29+ يُستخدم `CancellationSignal`. الإلغاء أثناء I/O المحجوب يغلق
    المقبس؛ ويجب ألّا يُفسَّر خروج التطبيق كقياس مكتمل.
 
-العنوان الأول المحلول اختيار مقصود وواضح النطاق — وليس Happy Eyeballs ولا
+العنوان الأول المحلول اختيار مقصود وواضح النطاق، وليس Happy Eyeballs ولا
 تجميع اتصالات المتصفح ولا تشخيص شبكة ولا ICMP ولا وصولًا عبر كل عائلات
 العناوين. سلوك Wi-Fi والخلوي وVPN وIPv6 لا يزال يحتاج تأهيلًا على أجهزة
 حقيقية.
+
+## التحقق
+
+```sh
+./gradlew --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
+
+`BUILD SUCCESSFUL`؛ **47 اختبار وحدة، 0 فشل، 0 خطأ، 0 تخطٍّ**؛ نجاح
+`lintDebug`؛ تجميع `app-debug.apk`.
+
+العدد الرئيسي هو اختبارات وحدة JVM من `app/src/test`، واحد لكل دالة `@Test`.
+وتُعدّ الاختبارات الآلية الـ21 في `app/src/androidTest` منفصلة لأنها تحتاج جهازًا
+أو محاكيًا؛ ومجموعتا المصدر تحويان 68 دالة `@Test`. يشغّل CI المجموعتين، بما
+فيها `connectedDebugAndroidTest` على محاكٍ API 36، ويرفع ملف APK للتطوير. سجل
+التحقق الكامل في [docs/VERIFICATION.md](docs/VERIFICATION.md)
+(والنسخة العربية: [docs/ar/VERIFICATION.md](docs/ar/VERIFICATION.md)).
 
 ## البنية
 
@@ -157,6 +173,25 @@ app/src/test                     JVM unit and loopback fixture tests
 app/src/androidTest              Room, TLS, probe and Compose device tests
 docs/                            architecture, verification and engineering log
 ```
+
+## تطبيق iOS الأصلي
+
+يحتوي `ios/` على تطبيق SwiftUI أصلي بعقد القياس نفسه: حزم Swift للدومين
+والبيانات والسمة، ونقل TCP حقيقي عبر POSIX، وTLS عبر SecureTransport مع ثقة
+النظام والتحقق من اسم المضيف، وسجل محلي محدود، وتصدير JSONL/CSV عبر منتقي
+المستندات. لا توجد قياسات تجريبية؛ الحالات الفارغة والتشغيل والنجاح والفشل
+مدفوعة بالمحرك الحقيقي.
+
+```sh
+swift test --package-path ios
+xcodebuild -project ios/Resonance.xcodeproj -scheme Resonance \
+  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO test
+```
+
+راجع [docs/IOS_PARITY.md](docs/IOS_PARITY.md) و
+[docs/ar/IOS_PARITY.md](docs/ar/IOS_PARITY.md)، وسجل التحقق الفعلي في
+[docs/IOS_VERIFICATION.md](docs/IOS_VERIFICATION.md).
 
 ## مرجع الإعدادات وصيغة البيانات
 
@@ -196,22 +231,6 @@ docs/                            architecture, verification and engineering log
   سجلًا لكل قياس مع `schema_version`. وCSV يحوي عمود `schema_version`.
   المخطط 2 تغيير إضافي محض عن 1: ثلاثة حقول جديدة، دون إعادة تسمية أو تغيير
   نوع أي عمود.
-
-## التحقق
-
-```sh
-./gradlew --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-```
-
-`BUILD SUCCESSFUL`؛ **47 اختبار وحدة، 0 فشل، 0 خطأ، 0 تخطٍّ**؛ نجاح
-`lintDebug`؛ تجميع `app-debug.apk`.
-
-العدد الرئيسي هو اختبارات وحدة JVM من `app/src/test`، واحد لكل دالة `@Test`.
-وتُعدّ الاختبارات الآلية الـ21 في `app/src/androidTest` منفصلة لأنها تحتاج جهازًا
-أو محاكيًا؛ ومجموعتا المصدر تحويان 68 دالة `@Test`. يشغّل CI المجموعتين، بما
-فيها `connectedDebugAndroidTest` على محاكٍ API 36، ويرفع ملف APK للتطوير. سجل
-التحقق الكامل في [docs/VERIFICATION.md](docs/VERIFICATION.md)
-(والنسخة العربية: [docs/ar/VERIFICATION.md](docs/ar/VERIFICATION.md)).
 
 ## استكشاف الأخطاء وإصلاحها
 
@@ -257,25 +276,6 @@ docs/                            architecture, verification and engineering log
 - عروض اتجاهات مجمّعة على السجل المحلي.
 - مخططات تصدير إضافية واستيراد.
 - تأهيل الشبكات الفيزيائية.
-
-## تطبيق iOS الأصلي
-
-يحتوي `ios/` على تطبيق SwiftUI أصلي بعقد القياس نفسه: حزم Swift للدومين
-والبيانات والسمة، ونقل TCP حقيقي عبر POSIX، وTLS عبر SecureTransport مع ثقة
-النظام والتحقق من اسم المضيف، وسجل محلي محدود، وتصدير JSONL/CSV عبر منتقي
-المستندات. لا توجد قياسات تجريبية؛ الحالات الفارغة والتشغيل والنجاح والفشل
-مدفوعة بالمحرك الحقيقي.
-
-```sh
-swift test --package-path ios
-xcodebuild -project ios/Resonance.xcodeproj -scheme Resonance \
-  -destination 'platform=iOS Simulator,name=iPhone 16' \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO test
-```
-
-راجع [docs/IOS_PARITY.md](docs/IOS_PARITY.md) و
-[docs/ar/IOS_PARITY.md](docs/ar/IOS_PARITY.md)، وسجل التحقق الفعلي في
-[docs/IOS_VERIFICATION.md](docs/IOS_VERIFICATION.md).
 
 ## الترخيص
 
