@@ -82,6 +82,10 @@ class InterimResponseTest {
             val thread = Thread {
                 try {
                     server.accept().use { socket ->
+                        // Read the request first so the interim head cannot be sent before the
+                        // client enters its header stage, which would make the timing assertion
+                        // measure only the tail of the server's sleep.
+                        socket.getInputStream().bufferedReader().readHeaders()
                         val output = socket.getOutputStream()
                         output.write("HTTP/1.1 103 Early Hints\r\n\r\n".toByteArray())
                         output.flush()
