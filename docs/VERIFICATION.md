@@ -1,231 +1,169 @@
-# Resonance verification evidence
+# Resonance verification
 
 **English** | [العربية](ar/VERIFICATION.md)
 
-Every command below was run with the repository toolchain; results are copied
-from the Gradle output.
+This file records what was executed on this checkout and what it produced. A
+command appears here only after it ran. Checks that need hardware or an operating
+system that this environment does not have are listed separately and are not
+counted as passing.
 
 ## Environment
 
-- JDK 17 (Gradle toolchain target), Gradle 9.6.0 via the repository wrapper.
-- Android SDK: platform 36, build-tools 36.0.0, platform-tools 37.0.3.
+- Linux x86-64.
+- OpenJDK 17.0.21.1 as `JAVA_HOME`.
+- Gradle 9.6.0 from the repository wrapper.
+- Android SDK platform 36, Build Tools 36.0.0 and platform-tools 37.0.3,
+  installed with the command-line tools.
 - AGP 9.5.2 with built-in Kotlin 2.2.10, Compose BOM 2026.11.01 with the
-  documented SDK-36-compatible version overrides in `app/build.gradle.kts`.
-- Host: AMD Ryzen 7 7435HS, 16 GiB RAM, Linux 7.3.4, offline Gradle cache.
+  SDK-36-compatible resolution in `app/build.gradle.kts`, Room 2.8.5 and
+  DataStore 1.3.0.
 
 ## JVM unit tests
 
-```sh
-./gradlew :app:testDebugUnitTest --offline
-```
-
-Result: `BUILD SUCCESSFUL`, 24 tests, 0 failures, 0 errors.
-
-Coverage of this suite:
-
-- `NetworkProbeTest` — DNS/TCP/TLS/header/body stage timing and typed failure
-  mapping against in-process fixtures.
-- `LocalTlsFixtureTest` — a real JSSE handshake through a recording TCP proxy.
-  The probe must classify an untrusted certificate as `TLS_CERTIFICATE`, must
-  not read HTTP headers, and the captured ClientHello must be a handshake
-  record containing the SNI of the requested dotted host.
-- `LocalHttpFixtureTest` — bounded body reads, `Content-Length` handling and
-  first-byte timing.
-- `TargetParser` / `Measurement` / `MeasurementExporter` contracts.
-- Room DAO and repository behaviour under the JVM (Robolectric-free, using the
-  instrumentation runner only for Android-specific suites).
-
-Two defects were found by these tests and fixed rather than muted:
-
-1. `NetworkProbe.measure` returned `Any` because `return@withContext` made the
-   cancellation handle's `dispose()` unreachable, so the lambda's last
-   expression was `Unit`. The success path also leaked the completion handler.
-   Reworked to a single typed `result` value with `dispose()` on every path.
-2. The TLS fixture originally read handshake bytes from an `SSLSocket` input
-   stream, which performs the handshake itself instead of exposing records.
-   Replaced with a TCP proxy that records the first TLS record and forwards it
-   verbatim to a real JSSE server, so the assertion tests the probe, not the
-   fixture's misunderstanding of JSSE.
-
-## Debug APK
+Command:
 
 ```sh
-./gradlew :app:assembleDebug --offline
+./gradlew --max-workers=2 :app:testDebugUnitTest --rerun-tasks
 ```
 
-Result: `BUILD SUCCESSFUL`; `app/build/outputs/apk/debug/app-debug.apk`
-(19,963,046 bytes) with `output-metadata.json`.
+Result: `BUILD SUCCESSFUL in 9s`, 29 actions, all executed. The suite contains
+47 tests across seven classes, with 0 failures, 0 errors and 0 skipped.
 
-## Instrumented tests (API 36 x86_64 emulator, local KVM)
-
-```sh
-./gradlew :app:connectedDebugAndroidTest
-```
-
-Result: `BUILD SUCCESSFUL`, 16 tests, 0 failures, 0 errors.
-
-The suite runs on a booted API 36 emulator and covers Room persistence,
-atomic retention and clear, the real probe against local TCP/TLS servers, the
-platform resolver, and Compose navigation/state rendering. Three failures were
-found on the first run and fixed:
-
-1. Room assigns a surrogate id; the persistence round-trip assertion now
-   compares the measured payload with the persisted id.
-2. Android's `DnsResolver` is a network resolver and does not serve
-   `/etc/hosts`, so `localhost` is NXDOMAIN on the emulator. The resolver test
-   now asserts numeric loopback handling and typed failure for a guaranteed
-   non-existent `*.invalid` name.
-3. `createComposeRule` allows one `setContent` per test; the success and
-   failure rendering assertions were split into two tests.
-
-## Release build (0.1.0)
-
-```sh
-./gradlew :app:assembleRelease :app:bundleRelease
-```
-
-Result: `BUILD SUCCESSFUL`. R8 minification with resource shrinking; signed
-APK (1,479,542 bytes) and AAB produced. `apksigner verify` passes strictly;
-signer certificate SHA-256
-`81228a3437dce094721b78842a2f373ed718219c27c5b8a04f9b05b5d9d3c8bf`.
-The keystore is a generated project-local key (PKCS12, RSA-4096); the build
-reads it through a gitignored `keystore.properties` and produces an unsigned
-artifact when it is absent, so CI never needs the secret.
-
-### On-device release validation
-
-The signed release APK was installed on the API 36 emulator
-(`adb install -r`, `Success`), launched (`pidof` alive, no FATAL in logcat),
-and driven through one real measurement against a local HTTP server bound on
-the host and reached via the emulator alias `10.0.2.2:8901`. The UI rendered
-`HTTP 200`, total 1028.6 ms, with per-stage timings `dns 0.1 ms`,
-`tcp 527.6 ms`, `http_headers 499.6 ms`, `http_body 0.4 ms` and the resolved
-address. This is a real DNS/TCP/HTTP measurement path executed by the release
-binary, not sample data.
-
-## Diagnostics-reliability change (2025-01-06)
-
-Branch `product/diagnostics-reliability`. Two real defects were found by reading the
-implementation against its own documented contract, then fixed with loopback fixtures.
-
-### Defect 1 - interim 1xx recorded as the final status
-
-`readResponseHead` treated the first head as final. A server sending
-`103 Early Hints` (or `100 Continue`) before its `200 OK` therefore produced a
-completed **successful** measurement with `responseCode = 103` and
-`bodyBytes = 0`, because `hasBody` is false for 1xx. The recorded status was not
-the status the server finally answered with. `docs/ARCHITECTURE.md` claimed 1xx
-was "rejected as unsupported protocol input"; the code accepted it.
-
-Fix: interim 1xx heads are consumed until a final status arrives, the count is
-persisted as `interimResponses`, and the header stage timing spans the whole
-interim exchange. `101 Switching Protocols`, more than
-`ProbeConfig.maxInterimResponses` (8) interim heads, and interim-only-then-EOF
-are typed failures instead of successes.
-
-### Defect 2 - redirect security boundary was invisible
-
-Redirects are intentionally not followed, but nothing recorded what the server
-pointed at. A `301` to `http://...` from an `https://` origin - a TLS
-downgrade - was stored as an ordinary success with no indication of the
-crossing.
-
-Fix: `RedirectClassifier` reduces the first `Location` header to
-`scheme://authority` and classifies the crossing as `same_origin`,
-`cross_origin`, `upgrade`, `downgrade`, or `unresolved`. Path, query, fragment,
-and userinfo are dropped, so redirect tokens and credentials are never
-persisted. Classification happens at header time, so a 3xx whose body read
-fails still reports where it pointed.
-
-### Tests added
-
-`InterimResponseTest` (JVM, real loopback `ServerSocket`): 103 then 200, 100
-then 204, three interims counted in order, zero interims reported as 0 rather
-than null, 101 rejected as `HTTP_PROTOCOL`, 12 interims rejected, interim-only
-EOF as `HTTP_FAILURE`, and header timing covering a 150 ms interim wait
-(injecting `System.nanoTime()` because the JVM unit-test stub for
-`android.os.SystemClock` returns 0 for every call).
-
-`RedirectBoundaryTest` (JVM, real loopback `ServerSocket`): same-origin
-relative `Location`, cross-origin with a token in the query (asserting the
-token never reaches `redirectTarget`), https-to-http downgrade, https-to-https
-cross-origin, userinfo rejection, relative resolution, non-default ports,
-non-HTTP(S)/unparsable/CRLF-injecting locations, non-redirect statuses, a 3xx
-without `Location`, a redirect recorded through a body failure, and repeated
-`Location` headers not rewriting the boundary.
-
-`DatabaseMigrationTest` (instrumented): opens a genuine schema-1 file, runs the
-shipped `MIGRATION_1_2`, and lets Room's own `runMigrationsAndValidate` compare
-the result against the exported schema 2; asserts pre-existing rows keep null
-for the new columns rather than a backfilled value.
-
-`AndroidRealProbeTest` gained device-runtime coverage of the 103-then-200 path
-and of a cross-origin redirect recorded without being followed.
-
-`MeasurementExporterTest` gained a schema-2 assertion that a redirect exports
-its sanitized origin in both JSONL and CSV.
-
-## Not yet verified (explicit)
-- Release signing: no release key was provided. Release artifacts require the
-  owner's keystore; no signing identity is fabricated.
-- Macrobenchmark and Baseline Profile modules are not part of this milestone.
-
-## Identity migration to Resonance (2025-01-06)
-
-The project was renamed from `Pulse` to `Resonance` without a compatibility
-alias. Every product-owned identifier moved together:
-
-| Surface | Before | After |
+| Class | Tests | Result |
 | --- | --- | --- |
-| Gradle root project | `Pulse` | `Resonance` |
-| Android `applicationId` / `namespace` | `io.pulse.observability` | `io.resonance.observability` |
-| Kotlin package path | `io/pulse/observability` | `io/resonance/observability` |
-| `Application` class | `PulseApplication` | `ResonanceApplication` |
-| Room database class | `PulseDatabase` | `ResonanceDatabase` |
-| Exported Room schema dir | `io.pulse.observability.data.PulseDatabase` | `io.resonance.observability.data.ResonanceDatabase` |
-| Room database file | `pulse.db` | `resonance.db` |
-| DataStore file | `pulse_settings` | `resonance_settings` |
-| Export envelope format | `pulse.measurements` | `resonance.measurements` |
-| Export file prefix | `pulse-` | `resonance-` |
-| HTTP `User-Agent` token | `Pulse/0.1` | `Resonance/0.1` |
-| Resolver worker thread | `pulse-dns` | `resonance-dns` |
-| Compose root / state / theme | `PulseApp`, `PulseUiState`, `Theme.Pulse` | `ResonanceApp`, `ResonanceUiState`, `Theme.Resonance` |
-| CI artifacts | `pulse-debug-apk`, `pulse-unit-test-results`, `pulse-instrumented-results` | `resonance-*` |
+| `MeasurementMappingTest` | 1 | pass |
+| `MeasurementExporterTest` | 4 | pass |
+| `InterimResponseTest` | 8 | pass |
+| `LocalHttpFixtureTest` | 12 | pass |
+| `LocalTlsFixtureTest` | 1 | pass |
+| `RedirectBoundaryTest` | 14 | pass |
+| `TargetParserTest` | 7 | pass |
 
-Because the application ID changed, the rename is a new install identity rather
-than an in-place upgrade; the previous `io.pulse.observability` install and its
-`pulse.db` are not migrated by design, and no code path reads the old names.
+The JVM suite covers the logic that does not need an Android device:
 
-### Re-verification
+- URL parsing: absolute HTTP(S), 2,048-unit ceiling, IDN and Punycode,
+  bracketed IPv6, ports, credentials and fragment rejection, exact messages.
+- HTTP framing over real loopback sockets: `Content-Length`, chunked bodies,
+  EOF bodies, truncated bodies, oversized bodies, invalid status lines,
+  conflicting lengths, ambiguous framing, and `4xx`/`5xx` as completed
+  measurements.
+- Timing and failure mapping: DNS, TCP, headers, body, first byte and total;
+  stage timeouts, connect refusal, DNS failure and cancellation.
+- Interim `1xx`: 103 then 200, 100 then 204, several interims counted, zero
+  interims reported as zero, 101 rejected, twelve interims rejected, and the
+  interim-only EOF failure. The timing fixture reads the request before sending
+  the 103 head, so the header stage starts before the server's delay and the
+  assertion tests stage coverage rather than thread scheduling.
+- TLS: a real JSSE handshake through a recording TCP proxy. The probe classifies
+  an untrusted certificate as `tls_certificate`, does not read HTTP headers after
+  the failure, and sends a ClientHello containing the requested SNI name.
+- Redirects: same-origin, cross-origin, upgrade, downgrade, unresolved,
+  userinfo rejection, relative resolution, non-default ports, unparsable and
+  non-HTTP locations, duplicate `Location`, and a redirect recorded through a
+  body failure.
+- Export: JSONL envelope and schema, CSV quoting, schema-2 redirect fields,
+  empty exports and millisecond timestamps.
+
+## Debug build and lint
+
+Command:
 
 ```sh
-JAVA_HOME=/usr/lib/jvm/java-17-openjdk \
-ANDROID_HOME=<android-sdk> ANDROID_SDK_ROOT=<android-sdk> \
-./gradlew --offline --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+./gradlew --max-workers=2 :app:lintDebug :app:assembleDebug --rerun-tasks
 ```
 
-Result: `BUILD SUCCESSFUL in 1m 29s`, 56 tasks. 47 JVM unit tests across 7
-suites, 0 failures, 0 errors, 0 skipped. `lintDebug` passed with
-`warningsAsErrors`. `app/build/outputs/apk/debug/app-debug.apk` assembled
-(19,936,133 bytes); `aapt2 dump badging` reports
-`package: name='io.resonance.observability'` and `application-label:'Resonance'`.
+Result: `BUILD SUCCESSFUL in 1m 20s`, 49 actions, all executed. `lintDebug`
+passed with `warningsAsErrors`. The debug APK is
+`app/build/outputs/apk/debug/app-debug.apk`, 19,936,133 bytes.
 
-## iOS parity (2025-01-06)
+`aapt2 dump badging` reports:
 
-The native SwiftUI implementation under `ios/` was verified separately; see
-[IOS_VERIFICATION.md](IOS_VERIFICATION.md) for the full commands and results.
-Summary:
+```
+package: name='io.resonance.observability' versionCode='1' versionName='0.1.0' compileSdkVersion='36'
+minSdkVersion:'26'
+targetSdkVersion:'36'
+```
 
-- Linux portable Swift package: **57 tests, 0 failures**.
-- Hosted macOS CI (`ios.yml`, run
-  [46404227675](https://github.com/Sifr-Dev/Resonance/actions/runs/46404227675),
-  commit `b8b114e`): **8 app unit tests, 4 simulator UI tests, 0 failures**,
-  unsigned simulator build.
-- The UI suite performs one real loopback HTTP 200 measurement through the
-  app's POSIX/HTTP engine and asserts the row enters local history.
-- Physical-device install, a successful real TLS handshake, certificate
-  failure classification, RTL/Dynamic Type/VoiceOver review and export-picker
-  save are **not** verified yet.
+## Release build
 
-`git diff main -- app` is empty: Android behaviour and its recorded evidence
-are unchanged.
+Command:
+
+```sh
+./gradlew --max-workers=2 :app:assembleRelease
+```
+
+Result: `BUILD SUCCESSFUL in 4s`. R8 minification and resource shrinking ran
+and produced `app/build/outputs/apk/release/app-release-unsigned.apk`,
+1,467,274 bytes.
+
+The repository contains no signing key. `keystore.properties` is absent, so the
+release artifact is unsigned by design. Verification of the artifact confirms
+the expected state:
+
+```sh
+apksigner verify --verbose app/build/outputs/apk/release/app-release-unsigned.apk
+```
+
+Result: `DOES NOT VERIFY`, `ERROR: Missing META-INF/MANIFEST.MF`. This is the
+correct result for an unsigned APK, not a build failure. A signed release needs
+the owner's keystore and is not claimed here.
+
+## Instrumented tests
+
+The instrumented suite holds 21 `@Test` methods across six classes:
+
+- `DatabaseMigrationTest`: opens a schema-1 file, runs the shipped
+  `MIGRATION_1_2`, and lets Room validate the result against exported schema 2.
+- `PersistenceIntegrationTest`: repository and database round-trip.
+- `RoomHistoryTest`: retention, ordering and clear.
+- `AndroidRealProbeTest`: real loopback HTTP, TLS and redirect paths on a
+  device.
+- `AndroidTlsFixtureTest`: platform TLS classification on a device.
+- `ResonanceComposeTest`: Compose navigation and state rendering.
+
+They were not run. No device or emulator is attached to this environment:
+
+```sh
+adb devices
+```
+
+```
+List of devices attached
+```
+
+The CI workflow runs them on an API 36 emulator, but that hosted result is not a
+local result and is not reported as one.
+
+## iOS
+
+The iOS client was not built or tested here. This machine has no macOS, no Xcode
+and no Swift toolchain. The portable Swift package, the Xcode project and the
+SwiftUI app are present in `ios/`, and `.github/workflows/ios.yml` defines a
+Linux package job and a macOS simulator job. Those jobs are not executed by this
+verification.
+
+No iOS test count, simulator result, device install, TLS handshake, certificate
+failure, RTL review, Dynamic Type review, VoiceOver traversal or document-picker
+save is claimed for this release.
+
+## Not verified
+
+- Instrumented Android tests on an emulator or physical device.
+- A physical Android device install, launch and real network run.
+- Android release signing. No keystore is present.
+- iOS build, unit tests, simulator tests, device install and real TLS.
+- Physical Wi-Fi, cellular, VPN and IPv6 qualification.
+- Accessibility review beyond the source-level labels and semantics.
+- Macrobenchmark, Baseline Profile and performance claims.
+
+## CI definitions
+
+Two workflows are committed:
+
+- `.github/workflows/verification.yml`: JVM unit tests, `lintDebug`, debug APK,
+  and instrumented tests on an API 36 emulator.
+- `.github/workflows/ios.yml`: portable Swift package tests on Linux and an
+  unsigned simulator build and test on macOS.
+
+The workflow files are part of the repository. Their hosted runs are not
+evidence for the local results above.
