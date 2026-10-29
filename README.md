@@ -42,7 +42,7 @@ One run performs exactly one request:
 | DNS | The platform resolver call for the host. Numeric addresses skip DNS. Android queries A and AAAA; iOS uses `getaddrinfo`. |
 | TCP | `connect` to the first address returned by the resolver. One attempt, no racing between addresses. |
 | TLS | The TLS handshake and certificate validation for HTTPS, including SNI and hostname verification. Plain HTTP has no TLS stage. |
-| Request and headers | Writing one `GET`, waiting for the server, and reading every response head up to the final status. Interim `1xx` responses are included in this stage. |
+| Request and headers | The wait for and read of every response head up to the final status. On Android the header stage also contains the request write; on iOS the write finishes before that stage starts. Interim `1xx` heads are included. |
 | Body | Reading the response body until its framed end, EOF, or the 64 KiB limit. The bytes are counted and discarded. |
 | First response byte | Time from the start of the probe to the first byte of the first response head. It includes DNS, TCP, TLS, request write and the server's wait, but not the body. |
 | Total | The complete probe interval, from before DNS to after the bounded body read. |
@@ -133,10 +133,12 @@ that are not attributed to any stage: socket setup, status checks, redirect
 classification and coroutine handoff.
 
 Stage timings do not overlap. A stage starts immediately before its work and ends
-when that work completes. The header stage includes the request write, the wait
-for the first response and the full head read. The body stage begins after the
-final head terminator. For `204`, `304` or another no-body response, the body
-stage still runs and reports zero bytes.
+when that work completes. On Android the header stage includes the request write.
+On iOS the write happens immediately before the header stage, so it is inside
+total and first-response-byte but outside `http_headers`. The header stage on
+both platforms includes the wait for the first response and the full head read.
+The body stage begins after the final head terminator. For `204`, `304` or
+another no-body response, the body stage still runs and reports zero bytes.
 
 The clock APIs expose nanoseconds, but neither platform promises nanosecond
 accuracy. The useful resolution is the platform clock tick plus scheduler

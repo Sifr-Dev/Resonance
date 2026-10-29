@@ -108,6 +108,11 @@ The path and query come from the validated target. The request asks for identity
 encoding, so byte counts are not compressed sizes. The app does not offer ALPN,
 does not reuse connections and does not send cookies or authorization headers.
 
+The Android header stage begins before the request is written, so the write is
+inside that stage. The iOS engine writes the request before it opens the header
+stage, so the write is inside total and first-response-byte but outside
+`http_headers`. The iOS stage starts at the first read of the response.
+
 ### 6. Response heads and interim responses
 
 The parser accepts HTTP/1.0 and HTTP/1.1 status lines. Headers are capped at
@@ -185,16 +190,16 @@ ends after the bounded body read. On failure it ends when the failing stage
 raises.
 
 The total therefore includes small inter-stage gaps: socket object setup,
-`TCP_NODELAY`, status checks, redirect classification and coroutine handoff.
-Those gaps are not assigned to a stage. The sum of stage durations can be
-slightly smaller than the total.
+`TCP_NODELAY`, the iOS request write, status checks, redirect classification and
+coroutine handoff. Those gaps are not assigned to a stage. The sum of stage
+durations can be slightly smaller than the total.
 
 | Field | Starts | Ends | Includes | Excludes |
 | --- | --- | --- | --- | --- |
 | `dns` | Before the resolver call | Resolver returns | Platform cache lookup and DNS exchange | TCP, TLS, HTTP |
 | `tcp` | Before `connect` | Connect returns | SYN and handshake to one address | DNS and TLS |
 | `tls` | Before the handshake | Handshake and verification return | Handshake, chain validation, hostname check | TCP and HTTP |
-| `http_headers` | Before request write | Final head terminator is read | Request write, server wait, all interim 1xx heads, final head | Body |
+| `http_headers` | Before the request write on Android; after the write on iOS | Final head terminator is read | Request write on Android, server wait, all interim 1xx heads, final head | Body, and the request write on iOS |
 | `http_body` | After final head | Framed body end, EOF or limit | Server body delay, body reads, byte count | Headers |
 | `first_response_byte` | Before DNS | First byte of the first response head | DNS, TCP, TLS, request write, server wait | Body |
 | `total` | Before DNS | Completion or failure | Every stage and the gaps between them | Tap, validation, UI, persistence |
