@@ -182,8 +182,8 @@ yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
 
 تطبيق iOS في `ios/` على هيئة حزمة Swift محلية ومشروع `ios/Resonance.xcodeproj`
 ملتزم. افتح المشروع في Xcode 16 أو أحدث، واختر مخطط `Resonance` ومحاكيًا أو
-جهازًا بنظام iOS 17، ثم ابنِ. تُبنى الوحدات المحمولة في `ResonanceCore`
-و`ResonanceData` بـ Swift 6.1 وتُختبر بأهداف الاختبار في المشروع. ولا يذكر هذا
+جهازًا بنظام iOS 17، ثم ابنِ. وتستهدف الوحدات المحمولة في `ResonanceCore`
+و`ResonanceData` الإصدار Swift 6.1، ولها أهداف اختبار في المشروع. ولا يذكر هذا
 الملف نتيجة بناء iOS: بيئة التحقق لهذا الإصدار لا تحتوي macOS ولا سلسلة أدوات
 Swift.
 
