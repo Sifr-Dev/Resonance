@@ -36,9 +36,9 @@ iOS:
   Xcode project.
 
 `ResonanceCore` does not depend on SwiftUI or UIKit, so URL parsing, HTTP
-framing, timing and redirect classification build and test on Linux. The POSIX
-transport and `getaddrinfo` resolver also build there. The SecureTransport file
-compiles only where the `Security` framework exists.
+framing, timing and redirect classification can build and test on Linux. The
+POSIX transport and `getaddrinfo` resolver also build there. The SecureTransport
+file compiles only where the `Security` framework exists.
 
 ## Measurement pipeline
 

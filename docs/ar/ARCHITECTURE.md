@@ -32,10 +32,10 @@ iOS:
 - يحوي `App/` شاشات SwiftUI وحالة التطبيق والتوطين وتدفق مستند التصدير.
   ويعيد `ios/tools/generate_project.rb` توليد مشروع Xcode الملتزم.
 
-لا تعتمد `ResonanceCore` على SwiftUI أو UIKit، لذلك تُبنى وتُختبر على Linux
-وحدات تحليل الروابط وإطار HTTP والتوقيت وتصنيف إعادة التوجيه. ويُبنى نقل POSIX
-ومحلّل `getaddrinfo` هناك أيضًا. ولا يُترجم ملف SecureTransport إلا حيث يوجد
-إطار `Security`.
+لا تعتمد `ResonanceCore` على SwiftUI أو UIKit، لذلك يمكن بناء واختبار تحليل
+الروابط وإطار HTTP والتوقيت وتصنيف إعادة التوجيه على Linux. ويمكن بناء نقل
+POSIX ومحلّل `getaddrinfo` هناك أيضًا. ولا يُترجم ملف SecureTransport إلا حيث
+يوجد إطار `Security`.
 
 ## مسار القياس
 

@@ -26,8 +26,8 @@ Command:
 ./gradlew --max-workers=2 :app:testDebugUnitTest --rerun-tasks
 ```
 
-Result: `BUILD SUCCESSFUL in 9s`, 29 actions, all executed. The suite contains
-47 tests across seven classes, with 0 failures, 0 errors and 0 skipped.
+Result: `BUILD SUCCESSFUL in 9s`, 29 actionable tasks, all executed. The suite
+contains 47 tests across seven classes, with 0 failures, 0 errors and 0 skipped.
 
 | Class | Tests | Result |
 | --- | --- | --- |
@@ -72,8 +72,8 @@ Command:
 ./gradlew --max-workers=2 :app:lintDebug :app:assembleDebug --rerun-tasks
 ```
 
-Result: `BUILD SUCCESSFUL in 1m 20s`, 49 actions, all executed. `lintDebug`
-passed with `warningsAsErrors`. The debug APK is
+Result: `BUILD SUCCESSFUL in 1m 20s`, 49 actionable tasks, all executed.
+`lintDebug` passed with `warningsAsErrors`. The debug APK is
 `app/build/outputs/apk/debug/app-debug.apk`, 19,936,133 bytes.
 
 `aapt2 dump badging` reports:
