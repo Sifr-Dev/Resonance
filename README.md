@@ -129,8 +129,8 @@ A sample begins when the probe starts, before DNS. It excludes the tap, URL
 validation, UI composition and the write to local history or an export file.
 On a success it ends after the bounded body read. On a failure it ends when the
 failing stage raises. The total therefore includes small gaps between stages
-that are not attributed to any stage: socket setup, status checks, redirect
-classification and coroutine handoff.
+that are not attributed to any stage: socket setup, the iOS request write,
+status checks, redirect classification and coroutine handoff.
 
 Stage timings do not overlap. A stage starts immediately before its work and ends
 when that work completes. On Android the header stage includes the request write.
