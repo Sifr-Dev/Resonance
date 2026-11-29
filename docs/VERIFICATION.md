@@ -1,4 +1,4 @@
-# Pulse verification evidence
+# Resonance verification evidence
 
 Recorded 2026-11-22 on the engineering workstation. Every command below was
 executed; results are copied from the actual Gradle output, not predicted.
@@ -167,3 +167,43 @@ its sanitized origin in both JSONL and CSV.
 - Release signing: no release key was provided. Release artifacts require the
   owner's keystore; no signing identity is fabricated.
 - Macrobenchmark and Baseline Profile modules are not part of this milestone.
+
+## Identity migration to Resonance (2026-11-29)
+
+The project was renamed from `Pulse` to `Resonance` without a compatibility
+alias. Every product-owned identifier moved together:
+
+| Surface | Before | After |
+| --- | --- | --- |
+| Gradle root project | `Pulse` | `Resonance` |
+| Android `applicationId` / `namespace` | `io.pulse.observability` | `io.resonance.observability` |
+| Kotlin package path | `io/pulse/observability` | `io/resonance/observability` |
+| `Application` class | `PulseApplication` | `ResonanceApplication` |
+| Room database class | `PulseDatabase` | `ResonanceDatabase` |
+| Exported Room schema dir | `io.pulse.observability.data.PulseDatabase` | `io.resonance.observability.data.ResonanceDatabase` |
+| Room database file | `pulse.db` | `resonance.db` |
+| DataStore file | `pulse_settings` | `resonance_settings` |
+| Export envelope format | `pulse.measurements` | `resonance.measurements` |
+| Export file prefix | `pulse-` | `resonance-` |
+| HTTP `User-Agent` token | `Pulse/0.1` | `Resonance/0.1` |
+| Resolver worker thread | `pulse-dns` | `resonance-dns` |
+| Compose root / state / theme | `PulseApp`, `PulseUiState`, `Theme.Pulse` | `ResonanceApp`, `ResonanceUiState`, `Theme.Resonance` |
+| CI artifacts | `pulse-debug-apk`, `pulse-unit-test-results`, `pulse-instrumented-results` | `resonance-*` |
+
+Because the application ID changed, the rename is a new install identity rather
+than an in-place upgrade; the previous `io.pulse.observability` install and its
+`pulse.db` are not migrated by design, and no code path reads the old names.
+
+### Re-verification
+
+```sh
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk \
+ANDROID_HOME=<android-sdk> ANDROID_SDK_ROOT=<android-sdk> \
+./gradlew --offline --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
+
+Result: `BUILD SUCCESSFUL in 1m 29s`, 56 tasks. 47 JVM unit tests across 7
+suites, 0 failures, 0 errors, 0 skipped. `lintDebug` passed with
+`warningsAsErrors`. `app/build/outputs/apk/debug/app-debug.apk` assembled
+(19,936,133 bytes); `aapt2 dump badging` reports
+`package: name='io.resonance.observability'` and `application-label:'Resonance'`.
