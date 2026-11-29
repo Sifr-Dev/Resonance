@@ -1,6 +1,10 @@
+<p align="center"><img src="assets/negative-mark.svg" alt="Negative" width="72" height="72"></p>
+
 # Resonance
 
 **Deliberate, on-demand HTTP(S) measurements on Android, with real sockets and typed failures.**
+
+**English** | [العربية](README.ar.md)
 
 [![Kotlin](https://img.shields.io/badge/KOTLIN-7f52ff?style=for-the-badge&logo=kotlin&logoColor=white&labelColor=1b1f27)](https://kotlinlang.org/)
 [![Android](https://img.shields.io/badge/ANDROID-API%2026%2B-3ddc84?style=for-the-badge&logo=android&logoColor=0b0d10&labelColor=1b1f27)](https://developer.android.com/)
