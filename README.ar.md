@@ -1,3 +1,5 @@
+<div dir="rtl" align="right">
+
 <p align="center"><img src="assets/negative-mark.svg" alt="Negative" width="72" height="72"></p>
 
 # Resonance
@@ -230,7 +232,7 @@ docs/                            architecture, verification and engineering log
 و`assembleDebug` في واحدة، و`connectedDebugAndroidTest` على محاكٍ API 36 في
 الأخرى — ورفع أثر `resonance-debug-apk`. ويسجّل المستودع أيضًا تشغيل محاكٍ
 محليًا سابقًا على API 36 في [docs/VERIFICATION.md](docs/VERIFICATION.md)
-  (والنسخة العربية: [docs/ar/VERIFICATION.ar.md](docs/ar/VERIFICATION.ar.md)).
+  (والنسخة العربية: [docs/ar/VERIFICATION.md](docs/ar/VERIFICATION.md)).
 
 ## استكشاف الأخطاء وإصلاحها
 
@@ -284,3 +286,5 @@ MIT؛ راجع [LICENSE](LICENSE).
 ---
 
 [English README](README.md) · [Negative](https://github.com/Sifr-Dev)
+
+</div>
