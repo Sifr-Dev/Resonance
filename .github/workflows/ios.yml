@@ -1,0 +1,71 @@
+name: ios
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable-core:
+    name: Portable Swift core (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.1"
+      - name: Build and test portable modules
+        run: swift test --package-path ios
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resonance-ios-linux-tests
+          path: ios/.build/**/*.xctest
+          if-no-files-found: ignore
+
+  simulator:
+    name: Build and test iOS simulator (macOS, unsigned)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report Xcode and runtimes
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+      - name: Build and test
+        run: |
+          set -o pipefail
+          DEVICE_NAME=$(xcrun simctl list devices available \
+            | grep -E '^ *iPhone' \
+            | head -1 \
+            | sed -E 's/^ *([^(]+) \(.*/\1/' \
+            | xargs)
+          echo "Simulator: $DEVICE_NAME"
+          RESULT_BUNDLE="build/Resonance-$(date +%s).xcresult"
+          xcodebuild \
+            -project ios/Resonance.xcodeproj \
+            -scheme Resonance \
+            -destination "platform=iOS Simulator,name=$DEVICE_NAME,OS=latest" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath "$RESULT_BUNDLE" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            test
+          echo "RESULT_BUNDLE=$RESULT_BUNDLE" >> "$GITHUB_ENV"
+      - name: Upload simulator results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resonance-ios-simulator-results
+          path: build/*.xcresult
+          if-no-files-found: warn
