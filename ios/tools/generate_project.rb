@@ -7,7 +7,7 @@ require 'fileutils'
 ROOT = File.expand_path('..', __dir__)
 PROJECT_PATH = File.join(ROOT, 'Resonance.xcodeproj')
 FileUtils.rm_rf(PROJECT_PATH)
-project = Xcodeproj::Project.new(PROJECT_PATH)
+project = Xcodeproj::Project.new(PROJECT_PATH, false, 60)
 
 project.root_object.attributes['LastSwiftUpdateCheck'] = '1600'
 project.root_object.attributes['LastUpgradeCheck'] = '1600'
@@ -71,7 +71,7 @@ app_target.add_resources([strings])
 
 # Local Swift package products
 package = project.new(Xcodeproj::Project::Object::XCLocalSwiftPackageReference)
-package.relative_path = '..'
+package.relative_path = '.'
 project.root_object.package_references << package
 
 def link_package_product(project, target, package, name)
