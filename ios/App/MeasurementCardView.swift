@@ -77,8 +77,8 @@ struct MeasurementCardView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(compact ? "history_measurement_\(measurement.id)" : "result_status")
-        .accessibilityLabel(accessibilitySummary)
-        .accessibilityHint(L10n.string("measure.card_hint"))
+        .accessibilityLabel(Text(accessibilitySummary))
+        .accessibilityHint(Text(L10n.string("measure.card_hint")))
     }
 
     private var header: some View {
