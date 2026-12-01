@@ -1,8 +1,4 @@
-<p align="center"><img src="assets/negative-mark.svg" alt="Negative" width="72" height="72"></p>
-
 # Resonance
-
-**Deliberate, on-demand HTTP(S) measurements on Android and iOS, with real sockets and typed failures.**
 
 **English** | [العربية](README.ar.md)
 
@@ -14,19 +10,22 @@
 [![iOS CI](https://github.com/Sifr-Dev/Resonance/actions/workflows/ios.yml/badge.svg)](https://github.com/Sifr-Dev/Resonance/actions/workflows/ios.yml)
 [![License: MIT](https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=1b1f27)](LICENSE)
 
-Resonance owns its identity end to end: the Gradle project, Android
-application ID, Kotlin namespace, Room database, DataStore file, Swift package,
-iOS bundle identifier, export format and CI artifacts are all named `Resonance`
-/ `io.resonance.observability`. There are no legacy `pulse` aliases, packages or
-identifiers left in the tree.
+An Android and iOS app that measures one HTTP or HTTPS request at a time. It
+resolves the host, opens a real TCP socket, does a verified TLS handshake when
+needed, reads a bounded response, and shows DNS, TCP, TLS, header and body
+timings separately. Failures are typed (DNS, connect, certificate, protocol,
+timeout and body-limit), not a generic "error".
+
+It measures only when you tap. No polling, no analytics, no background monitor.
+
+Requires Android 8.0 (API 26) or newer, and iOS 17 or newer.
 
 ## What it is
 
-Resonance is an Android and iOS app for measuring one HTTP or HTTPS request at a time.
-It resolves the host through the platform resolver, opens a real TCP socket,
-performs verified TLS when the scheme requires it, reads a bounded response, and
-shows DNS, TCP, TLS, header and body timings separately. Measurements happen
-only after a user action; there is no polling, analytics or background monitor.
+The Android app is written in Kotlin with Compose and Room; the iOS app is
+written in SwiftUI over a portable Swift package. Both use the same measurement
+contract: platform resolver, real socket, verified TLS, bounded read, typed
+failure.
 
 ## Current capabilities
 
@@ -63,15 +62,22 @@ only after a user action; there is no polling, analytics or background monitor.
   Proof: `app/src/main/res/xml/backup_rules.xml`,
   `app/src/main/res/xml/data_extraction_rules.xml`.
 
-## Quick start
+## Install
 
-Requirements: JDK 17 as the declared compatibility baseline, Android SDK
-platform 36 and Build Tools 36. Set `ANDROID_HOME` / `ANDROID_SDK_ROOT` or use
-`local.properties`. The repository wrapper supplies Gradle.
+From source:
 
 ```sh
 git clone https://github.com/Sifr-Dev/Resonance.git
 cd Resonance
+```
+
+## Quick start
+
+JDK 17 is the declared compatibility baseline, with Android SDK platform 36 and
+Build Tools 36. Set `ANDROID_HOME` / `ANDROID_SDK_ROOT` or use
+`local.properties`. The repository wrapper supplies Gradle.
+
+```sh
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --max-workers=2
 # With a booted API 26+ emulator or device:
 ./gradlew :app:connectedDebugAndroidTest --max-workers=2
@@ -83,30 +89,19 @@ release build produces an unsigned artifact.
 
 ## Verification
 
-Executed on 2026-11-28 on Linux x86-64 with the repository Gradle wrapper and
-Android SDK 36:
-
 ```sh
 ./gradlew --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-Observed: `BUILD SUCCESSFUL`; **47 unit tests, 0 failures, 0 errors, 0
-skipped**; `lintDebug` passed; `app-debug.apk` assembled.
+`BUILD SUCCESSFUL`; **47 unit tests, 0 failures, 0 errors, 0 skipped**;
+`lintDebug` passes; `app-debug.apk` is assembled.
 
-**How tests are counted.** The headline figure is JVM unit tests from
-`app/src/test` — one per `@Test` method, all reported individually by the
-Gradle test task. The 21 instrumented tests under `app/src/androidTest` are
-counted separately because they need a device or emulator; together the two
-source sets hold 68 `@Test` methods.
-
-Instrumented tests were **not** run on that workstation (no booted emulator was
-used). They do run in CI: workflow run
-[46269556080](https://github.com/Sifr-Dev/Resonance/actions/runs/46269556080) on
-commit `07d72d5` passed both jobs — JVM unit tests, `lintDebug` and
-`assembleDebug` in one, and `connectedDebugAndroidTest` on an API 36 emulator in
-the other — and uploaded the `resonance-debug-apk` artifact. The repository also
-records a previous local API 36 emulator run in
-[docs/VERIFICATION.md](docs/VERIFICATION.md).
+The headline figure is JVM unit tests from `app/src/test`, one per `@Test`
+method. The 21 instrumented tests under `app/src/androidTest` are counted
+separately because they need a device or emulator; together the two source sets
+hold 68 `@Test` methods. CI runs both sets, including `connectedDebugAndroidTest`
+on an API 36 emulator, and uploads the debug APK. The full evidence notes are in
+[`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 
 ## Architecture
 
@@ -164,14 +159,14 @@ measurement; it is not a throughput or network-qualification benchmark.
 - This is not a browser reachability test, ICMP ping, or a measurement of
   physical Wi-Fi, cellular or VPN quality.
 - No background monitoring, scheduled probes, analytics or cloud sync.
-- Instrumented coverage depends on an emulator/device and was not executed in
-  the local verification above.
+- Instrumented coverage depends on an emulator or device; CI runs it, but a
+  local run needs a booted device.
 - iOS TLS is implemented over the measured socket with SecureTransport, but the
   automated simulator suite currently exercises plain HTTP loopback only; a
   successful TLS handshake is a macOS/device integration check.
 - Room retains at most 2,000 attempts; older rows are pruned.
 
-## Roadmap (NOT IMPLEMENTED)
+## What it does not do
 
 - Multi-address connection racing with documented ordering.
 - HTTP/2 and ALPN support.
