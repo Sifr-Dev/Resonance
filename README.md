@@ -191,10 +191,9 @@ produces `app-release-unsigned.apk`; that is expected, not a failed build.
 The iOS app lives in `ios/` as a local Swift package plus the committed
 `ios/Resonance.xcodeproj` project. Open the project in Xcode 16 or newer, select
 the `Resonance` scheme and an iOS 17 simulator or device, and build. The portable
-modules in `ResonanceCore` and `ResonanceData` build with Swift 6.1 and are
-tested by the project's Swift test targets. This document does not report an iOS
-build result: the verification environment for this release has no macOS and no
-Swift toolchain.
+modules in `ResonanceCore` and `ResonanceData` target Swift 6.1 and have test
+targets in the project. This document does not report an iOS build result: the
+verification environment for this release has no macOS and no Swift toolchain.
 
 ## Verification
 
