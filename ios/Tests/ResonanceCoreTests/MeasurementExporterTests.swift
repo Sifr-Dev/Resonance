@@ -98,7 +98,7 @@ final class MeasurementExporterTests: XCTestCase {
         value.startedAtEpochMillis = 1_700_000_000_123
         let data = MeasurementExporter(appVersion: "0.1.0").export([value], format: .jsonl, exportedAtEpochMillis: 0)
         let text = try XCTUnwrap(String(data: data, encoding: .utf8))
-        XCTAssertTrue(text.contains("2025-01-06T22:13:20.123Z"))
+        XCTAssertTrue(text.contains("2023-11-14T22:13:20.123Z"))
     }
 
     private func jsonObject(_ text: String) throws -> [String: Any] {
