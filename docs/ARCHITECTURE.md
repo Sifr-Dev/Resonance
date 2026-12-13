@@ -306,15 +306,3 @@ the data model, so they cannot leak into an export.
 - Android declares `INTERNET` and `ACCESS_NETWORK_STATE`. iOS shows the system
   local-network prompt when a target requires it, with an Info.plist usage string
   that describes the single user-initiated request.
-
-## Deliberate limits
-
-- One resolved address per run; no Happy Eyeballs or multi-address fallback.
-- HTTP/1.0 and HTTP/1.1 only; ALPN and HTTP/2 are not implemented.
-- Redirects are classified, never followed.
-- Bodies are bounded at 64 KiB and discarded.
-- History is bounded at 2,000 records.
-- The app is not a browser, ICMP probe, throughput benchmark or physical-network
-  qualification tool.
-- A signed Android release requires the owner's keystore. No signing secret is
-  committed.

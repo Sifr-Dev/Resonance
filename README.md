@@ -67,24 +67,6 @@ probe never upgrades the connection. More than eight interim heads, or an
 interim-only response that ends at EOF, are also failures rather than completed
 measurements.
 
-## What it does not measure
-
-- Browser or app rendering, page load, JavaScript execution or resource loading.
-- Throughput, packet loss, jitter, ICMP latency or physical radio quality.
-- Multiple address families in parallel. There is no Happy Eyeballs and no
-  multi-address fallback.
-- HTTP/2, HTTP/3 or ALPN negotiation.
-- Redirect targets. They are classified and recorded, never fetched.
-- Proxies, captive portals, VPN configuration or DNS-over-HTTPS behaviour. The
-  app uses the platform resolver and the platform socket stack, including any
-  proxy or VPN that the OS applies.
-- Connection reuse, cookies, authentication or cached response bodies. Every
-  run opens a new socket and sends no credentials.
-- Scheduled or background measurements. The app has no service, worker, push
-  handler or periodic job.
-- Network history trends. History is a bounded local list with export, not an
-  analytics dashboard.
-
 ## Typed failures
 
 A result has an outcome of `SUCCESS` or `FAILURE`. A failure carries
@@ -257,23 +239,6 @@ every record. CSV has a `schema_version` column. Schema 2 is additive over schem
 No benchmark is published. Resonance reports the timings of one user-triggered
 request. It is not a throughput test, a network qualification or a comparison
 between devices.
-
-## Limits
-
-- One resolved address is attempted. There is no Happy Eyeballs or address
-  fallback.
-- HTTP/1.0 and HTTP/1.1 only. ALPN and HTTP/2 are not implemented.
-- Redirects are classified, not followed.
-- The response body is discarded after 64 KiB and never persisted.
-- Room and iOS history retain at most 2,000 rows; older rows are pruned.
-- The app is not a browser reachability test, ICMP ping or a measurement of
-  physical Wi-Fi, cellular or VPN quality.
-- Instrumented tests need an emulator or device. CI runs them on an API 36
-  emulator; a local run needs a booted device.
-- A signed release needs the owner's keystore. The repository contains no signing
-  secret.
-
-<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/resonance/">Resonance</a> · part of <a href="https://sifr.is-a.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
 
 ## License
 
